@@ -1,7 +1,7 @@
 public import ISO_8824
 
 extension ISO.`8825` {
-    public struct LazySetOfSequence<T> {
+    public struct Members<T> {
         @usableFromInline
         var wrapped: Wrapped
 
@@ -12,14 +12,14 @@ extension ISO.`8825` {
     }
 }
 
-extension ISO.`8825`.LazySetOfSequence {
+extension ISO.`8825`.Members {
     @usableFromInline
     package typealias Wrapped = LazyMapSequence<
         LazySequence<(ISO.`8825`.Node.Collection)>.Elements, Result<T, ISO.`8824`.Error>
     >
 }
 
-extension ISO.`8825`.LazySetOfSequence: Swift.Sequence {
+extension ISO.`8825`.Members: Swift.Sequence {
     public typealias Element = Result<T, ISO.`8824`.Error>
 
     @inlinable
@@ -29,4 +29,4 @@ extension ISO.`8825`.LazySetOfSequence: Swift.Sequence {
 }
 
 @available(*, unavailable)
-extension ISO.`8825`.LazySetOfSequence: Sendable {}
+extension ISO.`8825`.Members: Sendable {}

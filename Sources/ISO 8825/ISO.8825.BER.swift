@@ -136,7 +136,7 @@ extension ISO.`8825`.BER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         rootNode: ISO.`8825`.Node
-    ) throws(ISO.`8824`.Error) -> ISO.`8825`.LazySetOfSequence<T> {
+    ) throws(ISO.`8824`.Error) -> ISO.`8825`.Members<T> {
         guard rootNode.identifier == identifier, case .constructed(let nodes) = rootNode.content
         else {
             throw ISO.`8824`.Error.unexpectedFieldType(rootNode.identifier)
