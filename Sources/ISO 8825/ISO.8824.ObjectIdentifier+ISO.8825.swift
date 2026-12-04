@@ -26,7 +26,7 @@ extension ISO.`8824`.ObjectIdentifier: ISO.`8825`.DER.ImplicitlyTaggable, ISO.`8
         berEncoded node: ISO.`8825`.Node,
         withIdentifier identiifer: ISO.`8824`.Identifier
     ) throws(ISO.`8824`.Error) {
-        self = try .init(derEncoded: node, withIdentifier: identiifer)
+        try self.init(derEncoded: node, withIdentifier: identiifer)
     }
 
     @inlinable

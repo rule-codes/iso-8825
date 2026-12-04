@@ -136,7 +136,7 @@ extension ISO.`8825`.BER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         rootNode: ISO.`8825`.Node
-    ) throws(ISO.`8824`.Error) -> ISO.`8825`.BER.LazySetOfSequence<T> {
+    ) throws(ISO.`8824`.Error) -> ISO.`8825`.LazySetOfSequence<T> {
         guard rootNode.identifier == identifier, case .constructed(let nodes) = rootNode.content
         else {
             throw ISO.`8824`.Error.unexpectedFieldType(rootNode.identifier)
@@ -148,10 +148,6 @@ extension ISO.`8825`.BER {
             }
         )
     }
-}
-
-extension ISO.`8825`.BER {
-    public typealias LazySetOfSequence = ISO.`8825`.LazySetOfSequence
 }
 
 extension ISO.`8825`.BER {
@@ -344,101 +340,5 @@ extension ISO.`8825`.BER {
         }
 
         return try builder(child)
-    }
-}
-
-extension ISO.`8825`.BER {
-    public protocol Parseable: ISO.`8825`.DER.Parseable {
-
-        init(berEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error)
-    }
-}
-
-extension ISO.`8825`.BER.Parseable {
-
-    @inlinable
-    public init(berEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error) {
-        self = try .init(derEncoded: node)
-    }
-
-    @inlinable
-    public init(
-        berEncoded sequenceNodeIterator: inout ISO.`8825`.Node.Collection.Iterator
-    ) throws(ISO.`8824`.Error) {
-        guard let node = sequenceNodeIterator.next() else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"
-            )
-        }
-
-        self = try .init(berEncoded: node)
-    }
-
-    @inlinable
-    public init(berEncoded: [UInt8]) throws(ISO.`8824`.Error) {
-        self = try .init(berEncoded: ISO.`8825`.BER.parse(berEncoded))
-    }
-
-    @inlinable
-    public init(berEncoded: ArraySlice<UInt8>) throws(ISO.`8824`.Error) {
-        self = try .init(berEncoded: ISO.`8825`.BER.parse(berEncoded))
-    }
-}
-
-extension ISO.`8825`.BER {
-    public protocol Serializable: ISO.`8825`.DER.Serializable {
-    }
-}
-
-extension ISO.`8825`.BER {
-
-    public protocol ImplicitlyTaggable: ISO.`8825`.BER.Parseable, ISO.`8825`.BER.Serializable, ISO.`8825`
-            .DER.ImplicitlyTaggable
-    {
-
-        static var defaultIdentifier: ISO.`8824`.Identifier { get }
-
-        init(
-            berEncoded: ISO.`8825`.Node,
-            withIdentifier identifier: ISO.`8824`.Identifier
-        ) throws(ISO.`8824`.Error)
-    }
-}
-
-extension ISO.`8825`.BER.ImplicitlyTaggable {
-
-    @inlinable
-    public init(
-        berEncoded sequenceNodeIterator: inout ISO.`8825`.Node.Collection.Iterator,
-        withIdentifier identifier: ISO.`8824`.Identifier = Self.defaultIdentifier
-    ) throws(ISO.`8824`.Error) {
-        guard let node = sequenceNodeIterator.next() else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"
-            )
-        }
-
-        self = try .init(berEncoded: node, withIdentifier: identifier)
-    }
-
-    @inlinable
-    public init(
-        berEncoded: [UInt8],
-        withIdentifier identifier: ISO.`8824`.Identifier = Self.defaultIdentifier
-    ) throws(ISO.`8824`.Error) {
-        self = try .init(berEncoded: ISO.`8825`.BER.parse(berEncoded), withIdentifier: identifier)
-    }
-
-    @inlinable
-    public init(
-        berEncoded: ArraySlice<UInt8>,
-        withIdentifier identifier: ISO.`8824`.Identifier = Self.defaultIdentifier
-    ) throws(ISO.`8824`.Error) {
-        self = try .init(berEncoded: ISO.`8825`.BER.parse(berEncoded), withIdentifier: identifier)
-    }
-
-    @inlinable
-    public init(berEncoded: ISO.`8825`.Node) throws(ISO.`8824`.Error) {
-        try self.init(berEncoded: berEncoded, withIdentifier: Self.defaultIdentifier)
     }
 }

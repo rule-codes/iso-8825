@@ -476,7 +476,7 @@ extension `ISO 8825 Tests` {
         }
 
         @Test func `allow non octet number of bits in bitstring`() throws {
-            for i in 1..<8 {
+            try (1..<8).forEach { i in
                 let lastByte = (UInt8.max << i)
                 let weirdBitString = [0x03, 0x02, UInt8(i), lastByte]
                 let parsed = try ISO.`8825`.DER.parse(weirdBitString)
@@ -487,7 +487,7 @@ extension `ISO 8825 Tests` {
         }
 
         @Test func `bitstring with padding bits set to 1`() throws {
-            for i in 1..<8 {
+            try (1..<8).forEach { i in
                 let weirdBitString = [0x03, 0x02, UInt8(i), 0xFF]
                 let parsed = try ISO.`8825`.DER.parse(weirdBitString)
                 let error = #expect(throws: ISO.`8824`.Error.self) {
@@ -514,7 +514,7 @@ extension `ISO 8825 Tests` {
             let bs = try ISO.`8824`.BitString(derEncoded: parsed)
             #expect(bs.bytes == [])
 
-            for i in 1..<8 {
+            try (1..<8).forEach { i in
                 bitString[2] = UInt8(i)
                 let parsed = try ISO.`8825`.DER.parse(bitString)
                 let error = #expect(throws: ISO.`8824`.Error.self) {

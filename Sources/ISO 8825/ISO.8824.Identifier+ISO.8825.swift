@@ -46,11 +46,8 @@ extension ISO.`8824`.Identifier.Class {
         case 0x02:
             self = .contextSpecific
 
-        case 0x03:
-            self = .private
-
         default:
-            fatalError("Unreachable")
+            self = .private
         }
     }
 

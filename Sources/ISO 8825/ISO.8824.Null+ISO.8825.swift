@@ -24,7 +24,7 @@ extension ISO.`8824`.Null: ISO.`8825`.DER.ImplicitlyTaggable, ISO.`8825`.BER.Imp
         berEncoded node: ISO.`8825`.Node,
         withIdentifier identifier: ISO.`8824`.Identifier
     ) throws(ISO.`8824`.Error) {
-        self = try .init(derEncoded: node, withIdentifier: identifier)
+        try self.init(derEncoded: node, withIdentifier: identifier)
     }
 
     @inlinable

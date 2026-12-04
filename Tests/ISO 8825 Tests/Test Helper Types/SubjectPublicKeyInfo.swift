@@ -28,7 +28,7 @@ struct SubjectPublicKeyInfo: ISO.`8825`.DER.ImplicitlyTaggable, Hashable {
     internal init(algorithmIdentifier: RFC5480AlgorithmIdentifier, key: [UInt8]) {
         self.algorithmIdentifier = algorithmIdentifier
 
-        do {
+        do throws(ISO.`8824`.Error) {
             self.key = try ISO.`8824`.BitString(bytes: key[...])
         } catch {
             preconditionFailure("Test key bytes must form a valid bit string: \(error)")
@@ -99,7 +99,7 @@ extension RFC5480AlgorithmIdentifier {
 extension RFC5480AlgorithmIdentifier {
 
     private static func erasedCurve(_ curve: ISO.`8824`.ObjectIdentifier) -> ISO.`8825`.`Any` {
-        do {
+        do throws(ISO.`8824`.Error) {
             return try ISO.`8825`.`Any`(erasing: curve)
         } catch {
             preconditionFailure("Named curve identifiers must be erasable: \(error)")

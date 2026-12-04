@@ -67,7 +67,7 @@ struct SEC1PrivateKey: ISO.`8825`.DER.ImplicitlyTaggable {
         self.privateKey = ISO.`8824`.OctetString(contentBytes: privateKey[...])
         self.algorithm = algorithm
 
-        do {
+        do throws(ISO.`8824`.Error) {
             self.publicKey = try ISO.`8824`.BitString(bytes: publicKey[...])
         } catch {
             preconditionFailure("Test public key bytes must form a valid bit string: \(error)")
