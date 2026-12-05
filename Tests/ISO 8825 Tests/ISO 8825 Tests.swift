@@ -478,10 +478,10 @@ extension `ISO 8825 Tests` {
         @Test func `allow non octet number of bits in bitstring`() throws {
             try (1..<8).forEach { i in
                 let lastByte = (UInt8.max << i)
-                let weirdBitString = [0x03, 0x02, UInt8(i), lastByte]
+                let weirdBitString: [UInt8] = [0x03, 0x02, UInt8(i), lastByte]
                 let parsed = try ISO.`8825`.DER.parse(weirdBitString)
                 let string = try ISO.`8824`.BitString(derEncoded: parsed)
-                #expect(string.paddingBits == i)
+                #expect(string.paddingBits == Cardinal(UInt(i)))
                 #expect(string.bytes == [lastByte])
             }
         }

@@ -40,7 +40,7 @@ extension ISO.`8824`.BitString: ISO.`8825`.DER.ImplicitlyTaggable, ISO.`8825`.BE
             )
         }
 
-        try self.init(bytes: bytes, paddingBits: Int(paddingBits))
+        try self.init(bytes: bytes, paddingBits: Cardinal(paddingBits))
     }
 
     @inlinable
@@ -55,7 +55,7 @@ extension ISO.`8824`.BitString: ISO.`8825`.DER.ImplicitlyTaggable, ISO.`8825`.BE
         switch node.content {
         case .constructed(let segments):
             var flattened: [UInt8] = []
-            var paddingBits = 0
+            var paddingBits: Cardinal = 0
             for segment in segments {
                 guard paddingBits == 0 else {
                     throw ISO.`8824`.Error.invalidASN1Object(
@@ -80,7 +80,7 @@ extension ISO.`8824`.BitString: ISO.`8825`.DER.ImplicitlyTaggable, ISO.`8825`.BE
         withIdentifier identifier: ISO.`8824`.Identifier
     ) throws(ISO.`8824`.Error) {
         coder.appendPrimitiveNode(identifier: identifier) { bytes in
-            bytes.append(UInt8(truncatingIfNeeded: self.paddingBits))
+            bytes.append(UInt8(truncatingIfNeeded: Int(clamping: self.paddingBits)))
             bytes.append(contentsOf: self.bytes)
         }
     }
