@@ -594,16 +594,14 @@ extension `ISO.8824.GeneralizedTime Tests`.Test {
         }
 
         let string = Substring("19851106210627.14159Z")
-        (0..<string.count).forEach { distance in
-            let sliced = string.prefix(distance)
-            mustNotDeserialize(sliced)
+        for end in string.indices {
+            mustNotDeserialize(string[..<end])
         }
 
         deserializes(string)
 
-        (1...string.count).forEach { junkByteCount in
-            let junked = string + string.prefix(junkByteCount)
-            mustNotDeserialize(junked)
+        for end in string.indices {
+            mustNotDeserialize(string + string[...end])
         }
     }
 

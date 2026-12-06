@@ -206,19 +206,11 @@ extension ISO.`8825`.DER.Serializer {
         )
 
         self._serializedBytes[lengthIndex] = 0x80 | UInt8(lengthBytesNeeded - 1)
-        var writeIndex = lengthIndex
 
-        (0..<(lengthBytesNeeded - 1)).reversed().forEach { shift in
-
-            _serializedBytes.formIndex(after: &writeIndex)
-            _serializedBytes[writeIndex] = UInt8(
-                truncatingIfNeeded: (contentLength >> (shift * 8))
-            )
-        }
-
-        assert(
-            writeIndex
-                == self._serializedBytes.index(lengthIndex, offsetBy: lengthBytesNeeded - 1)
-        )
+        let lengthBytes = ISO.`8824`.Integer.Bytes(UInt(contentLength))
+        assert(lengthBytes.count == lengthBytesNeeded - 1)
+        let lengthStart = self._serializedBytes.index(after: lengthIndex)
+        let lengthEnd = self._serializedBytes.index(lengthStart, offsetBy: lengthBytes.count)
+        self._serializedBytes.replaceSubrange(lengthStart..<lengthEnd, with: lengthBytes)
     }
 }

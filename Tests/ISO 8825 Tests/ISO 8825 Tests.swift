@@ -475,26 +475,24 @@ extension `ISO 8825 Tests` {
             #expect(error?.code == .invalidASN1Object)
         }
 
-        @Test func `allow non octet number of bits in bitstring`() throws {
-            try (1..<8).forEach { i in
-                let lastByte = (UInt8.max << i)
-                let weirdBitString: [UInt8] = [0x03, 0x02, UInt8(i), lastByte]
-                let parsed = try ISO.`8825`.DER.parse(weirdBitString)
-                let string = try ISO.`8824`.BitString(derEncoded: parsed)
-                #expect(string.paddingBits == Cardinal(UInt(i)))
-                #expect(string.bytes == [lastByte])
-            }
+        @Test(arguments: UInt8(1)...7)
+        func `allow non octet number of bits in bitstring`(paddingBits: UInt8) throws {
+            let lastByte = (UInt8.max << paddingBits)
+            let weirdBitString: [UInt8] = [0x03, 0x02, paddingBits, lastByte]
+            let parsed = try ISO.`8825`.DER.parse(weirdBitString)
+            let string = try ISO.`8824`.BitString(derEncoded: parsed)
+            #expect(string.paddingBits == Cardinal(UInt(paddingBits)))
+            #expect(string.bytes == [lastByte])
         }
 
-        @Test func `bitstring with padding bits set to 1`() throws {
-            try (1..<8).forEach { i in
-                let weirdBitString = [0x03, 0x02, UInt8(i), 0xFF]
-                let parsed = try ISO.`8825`.DER.parse(weirdBitString)
-                let error = #expect(throws: ISO.`8824`.Error.self) {
-                    try ISO.`8824`.BitString(derEncoded: parsed)
-                }
-                #expect(error?.code == .invalidASN1Object)
+        @Test(arguments: UInt8(1)...7)
+        func `bitstring with padding bits set to 1`(paddingBits: UInt8) throws {
+            let weirdBitString: [UInt8] = [0x03, 0x02, paddingBits, 0xFF]
+            let parsed = try ISO.`8825`.DER.parse(weirdBitString)
+            let error = #expect(throws: ISO.`8824`.Error.self) {
+                try ISO.`8824`.BitString(derEncoded: parsed)
             }
+            #expect(error?.code == .invalidASN1Object)
         }
 
         @Test func `bitstring with no content`() throws {
@@ -509,19 +507,20 @@ extension `ISO 8825 Tests` {
 
         @Test func `empty bitstring`() throws {
 
-            var bitString: [UInt8] = [0x03, 0x01, 0x00]
+            let bitString: [UInt8] = [0x03, 0x01, 0x00]
             let parsed = try ISO.`8825`.DER.parse(bitString)
             let bs = try ISO.`8824`.BitString(derEncoded: parsed)
             #expect(bs.bytes == [])
+        }
 
-            try (1..<8).forEach { i in
-                bitString[2] = UInt8(i)
-                let parsed = try ISO.`8825`.DER.parse(bitString)
-                let error = #expect(throws: ISO.`8824`.Error.self) {
-                    try ISO.`8824`.BitString(derEncoded: parsed)
-                }
-                #expect(error?.code == .invalidASN1Object)
+        @Test(arguments: UInt8(1)...7)
+        func `empty bitstring with padding bits`(paddingBits: UInt8) throws {
+            let bitString: [UInt8] = [0x03, 0x01, paddingBits]
+            let parsed = try ISO.`8825`.DER.parse(bitString)
+            let error = #expect(throws: ISO.`8824`.Error.self) {
+                try ISO.`8824`.BitString(derEncoded: parsed)
             }
+            #expect(error?.code == .invalidASN1Object)
         }
 
         @Test func `integer zero requires a zero byte`() throws {
