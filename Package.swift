@@ -42,7 +42,8 @@ let package = Package(
         .testTarget(
             name: "ISO 8825 Tests",
             dependencies: [
-                .target(name: "ISO 8825")
+                .target(name: "ISO 8825"),
+                .product(name: "ISO 8824", package: "iso-8824"),
             ]
         ),
     ],
