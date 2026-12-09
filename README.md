@@ -1,6 +1,6 @@
 # iso-8825
 
-Use this package when you need to read or write ASN.1 values as BER or DER bytes, for example to handle keys, certificates or CMS messages. Parse with `` ISO.`8825`.DER.parse(_:) `` or `` ISO.`8825`.BER.parse(_:) `` into an `` ISO.`8825`.Node ``, decode its parts with the `` ISO.`8825`.DER `` or `` ISO.`8825`.BER `` helpers, and write with `` ISO.`8825`.DER.Serializer ``. The values themselves, such as `` ISO.`8824`.ObjectIdentifier `` and the time and string types, come from swift-iso-8824.
+Use this package when you need to read or write ASN.1 values as BER or DER bytes, for example to handle keys, certificates or CMS messages. Parse with `` ISO.`8825`.DER.parse(_:) `` or `` ISO.`8825`.BER.parse(_:) `` into an `` ISO.`8825`.Node ``, decode its parts with the `` ISO.`8825`.DER `` or `` ISO.`8825`.BER `` helpers, and write with `` ISO.`8825`.DER.Serializer ``. The values themselves, such as `` ISO.`8824`.ObjectIdentifier `` and the time and string types, come from iso-8824.
 
 ## Laws
 
