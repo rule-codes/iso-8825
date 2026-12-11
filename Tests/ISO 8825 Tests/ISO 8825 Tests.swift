@@ -22,7 +22,7 @@ extension `ISO 8825 Tests` {
             let spki = try SubjectPublicKeyInfo(derEncoded: result)
 
             #expect(spki.algorithmIdentifier == .ecdsaP256)
-            unsafe spki.key.withUnsafeBytes { #expect(unsafe Array($0) == expectedKeyBytes) }
+            #expect(Array(spki.key.bytes) == expectedKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(spki)
@@ -44,7 +44,7 @@ extension `ISO 8825 Tests` {
             let spki = try SubjectPublicKeyInfo(derEncoded: result)
 
             #expect(spki.algorithmIdentifier == .ecdsaP384)
-            unsafe spki.key.withUnsafeBytes { #expect(unsafe Array($0) == expectedKeyBytes) }
+            #expect(Array(spki.key.bytes) == expectedKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(spki)
@@ -64,7 +64,7 @@ extension `ISO 8825 Tests` {
             let spki = try SubjectPublicKeyInfo(derEncoded: result)
 
             #expect(spki.algorithmIdentifier == .ecdsaP521)
-            unsafe spki.key.withUnsafeBytes { #expect(unsafe Array($0) == expectedKeyBytes) }
+            #expect(Array(spki.key.bytes) == expectedKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(spki)
@@ -87,8 +87,8 @@ extension `ISO 8825 Tests` {
             let pkey = try SEC1PrivateKey(derEncoded: result)
 
             #expect(pkey.algorithm == .ecdsaP256)
-            unsafe pkey.privateKey.withUnsafeBytes { #expect(unsafe Array($0) == privateKeyBytes) }
-            unsafe pkey.publicKey!.withUnsafeBytes { #expect(unsafe Array($0) == publicKeyBytes) }
+            #expect(Array(pkey.privateKey.bytes) == privateKeyBytes)
+            #expect(Array(pkey.publicKey!.bytes) == publicKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(pkey)
@@ -112,8 +112,8 @@ extension `ISO 8825 Tests` {
             let pkey = try SEC1PrivateKey(derEncoded: result)
 
             #expect(pkey.algorithm == .ecdsaP384)
-            unsafe pkey.privateKey.withUnsafeBytes { #expect(unsafe Array($0) == privateKeyBytes) }
-            unsafe pkey.publicKey!.withUnsafeBytes { #expect(unsafe Array($0) == publicKeyBytes) }
+            #expect(Array(pkey.privateKey.bytes) == privateKeyBytes)
+            #expect(Array(pkey.publicKey!.bytes) == publicKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(pkey)
@@ -137,8 +137,8 @@ extension `ISO 8825 Tests` {
             let pkey = try SEC1PrivateKey(derEncoded: result)
 
             #expect(pkey.algorithm == .ecdsaP521)
-            unsafe pkey.privateKey.withUnsafeBytes { #expect(unsafe Array($0) == privateKeyBytes) }
-            unsafe pkey.publicKey!.withUnsafeBytes { #expect(unsafe Array($0) == publicKeyBytes) }
+            #expect(Array(pkey.privateKey.bytes) == privateKeyBytes)
+            #expect(Array(pkey.publicKey!.bytes) == publicKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(pkey)
@@ -162,12 +162,8 @@ extension `ISO 8825 Tests` {
 
             #expect(pkey.algorithm == .ecdsaP256)
             #expect(pkey.privateKey.algorithm == nil)
-            unsafe pkey.privateKey.privateKey.withUnsafeBytes {
-                #expect(unsafe Array($0) == privateKeyBytes)
-            }
-            unsafe pkey.privateKey.publicKey!.withUnsafeBytes {
-                #expect(unsafe Array($0) == publicKeyBytes)
-            }
+            #expect(Array(pkey.privateKey.privateKey.bytes) == privateKeyBytes)
+            #expect(Array(pkey.privateKey.publicKey!.bytes) == publicKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(pkey)
@@ -192,12 +188,8 @@ extension `ISO 8825 Tests` {
 
             #expect(pkey.algorithm == .ecdsaP384)
             #expect(pkey.privateKey.algorithm == nil)
-            unsafe pkey.privateKey.privateKey.withUnsafeBytes {
-                #expect(unsafe Array($0) == privateKeyBytes)
-            }
-            unsafe pkey.privateKey.publicKey!.withUnsafeBytes {
-                #expect(unsafe Array($0) == publicKeyBytes)
-            }
+            #expect(Array(pkey.privateKey.privateKey.bytes) == privateKeyBytes)
+            #expect(Array(pkey.privateKey.publicKey!.bytes) == publicKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(pkey)
@@ -222,12 +214,8 @@ extension `ISO 8825 Tests` {
 
             #expect(pkey.algorithm == .ecdsaP521)
             #expect(pkey.privateKey.algorithm == nil)
-            unsafe pkey.privateKey.privateKey.withUnsafeBytes {
-                #expect(unsafe Array($0) == privateKeyBytes)
-            }
-            unsafe pkey.privateKey.publicKey!.withUnsafeBytes {
-                #expect(unsafe Array($0) == publicKeyBytes)
-            }
+            #expect(Array(pkey.privateKey.privateKey.bytes) == privateKeyBytes)
+            #expect(Array(pkey.privateKey.publicKey!.bytes) == publicKeyBytes)
 
             var serializer = ISO.`8825`.DER.Serializer()
             try serializer.serialize(pkey)
