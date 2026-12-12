@@ -9,7 +9,6 @@ extension ISO.`8825`.DER {
         public init() {
 
             self._serializedBytes = []
-            self._serializedBytes.reserveCapacity(1024)
         }
     }
 }

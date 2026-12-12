@@ -24,7 +24,6 @@ extension ISO.`8825`.TLV.Parser {
     ) throws(ISO.`8824`.Error) -> Self {
         var data = data
         var nodes = [ISO.`8825`.TLV]()
-        nodes.reserveCapacity(16)
         try _parseNode(from: &data, encoding: rules, depth: 1, into: &nodes)
         guard data.count == 0 else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Trailing unparsed data is present")
