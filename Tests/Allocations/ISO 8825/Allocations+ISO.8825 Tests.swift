@@ -10,7 +10,9 @@
         @Test
         func `ISO.8825.BER.parse(_:) makes the node list`() {
             Self.record("ISO.`8825`.BER.parse(_:)", expected: 1) {
-                Benchmark.consume(try? ISO.`8825`.BER.parse(Self.boolean))
+                do {
+                    Benchmark.consume(try ISO.`8825`.BER.parse(Self.boolean))
+                } catch {}
             }
         }
 
@@ -18,7 +20,9 @@
         @Test
         func `ISO.8825.DER.parse(_:) makes the node list`() {
             Self.record("ISO.`8825`.DER.parse(_:)", expected: 1) {
-                Benchmark.consume(try? ISO.`8825`.DER.parse(Self.boolean))
+                do {
+                    Benchmark.consume(try ISO.`8825`.DER.parse(Self.boolean))
+                } catch {}
             }
         }
 
@@ -26,7 +30,9 @@
         @Test
         func `ISO.8825.BER.ImplicitlyTaggable.init(berEncoded:withIdentifier:) parses once`() {
             Self.record("ISO.`8825`.BER.ImplicitlyTaggable.init(berEncoded:withIdentifier:)", expected: 1) {
-                Benchmark.consume(try? Bool(berEncoded: Self.boolean))
+                do {
+                    Benchmark.consume(try Bool(berEncoded: Self.boolean))
+                } catch {}
             }
         }
 
@@ -34,7 +40,9 @@
         @Test
         func `ISO.8825.DER.ImplicitlyTaggable.init(derEncoded:withIdentifier:) parses once`() {
             Self.record("ISO.`8825`.DER.ImplicitlyTaggable.init(derEncoded:withIdentifier:)", expected: 1) {
-                Benchmark.consume(try? Bool(derEncoded: Self.boolean))
+                do {
+                    Benchmark.consume(try Bool(derEncoded: Self.boolean))
+                } catch {}
             }
         }
 
@@ -42,7 +50,9 @@
         @Test
         func `ISO.8825.Any.init(erasing:) keeps the encoding`() {
             Self.record("ISO.`8825`.`Any`.init(erasing:)", expected: 1) {
-                Benchmark.consume(try? ISO.`8825`.`Any`(erasing: true))
+                do {
+                    Benchmark.consume(try ISO.`8825`.`Any`(erasing: true))
+                } catch {}
             }
         }
     }
