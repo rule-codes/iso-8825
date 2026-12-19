@@ -107,20 +107,20 @@ extension RFC5480AlgorithmIdentifier {
     }
 
     static let ecdsaP256 = RFC5480AlgorithmIdentifier(
-        algorithm: .AlgorithmIdentifier.idEcPublicKey,
+        algorithm: TestIdentifier.idEcPublicKey,
 
-        parameters: erasedCurve(ISO.`8824`.ObjectIdentifier.NamedCurves.secp256r1)
+        parameters: erasedCurve(TestIdentifier.secp256r1)
     )
 
     static let ecdsaP384 = RFC5480AlgorithmIdentifier(
-        algorithm: .AlgorithmIdentifier.idEcPublicKey,
+        algorithm: TestIdentifier.idEcPublicKey,
 
-        parameters: erasedCurve(ISO.`8824`.ObjectIdentifier.NamedCurves.secp384r1)
+        parameters: erasedCurve(TestIdentifier.secp384r1)
     )
 
     static let ecdsaP521 = RFC5480AlgorithmIdentifier(
-        algorithm: .AlgorithmIdentifier.idEcPublicKey,
+        algorithm: TestIdentifier.idEcPublicKey,
 
-        parameters: erasedCurve(ISO.`8824`.ObjectIdentifier.NamedCurves.secp521r1)
+        parameters: erasedCurve(TestIdentifier.secp521r1)
     )
 }

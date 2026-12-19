@@ -627,7 +627,7 @@ extension `ISO 8825 Tests` {
 
             let parsed = try ISO.`8825`.DER.parse(decodedSPKI)
             let spki = try SubjectPublicKeyInfo(derEncoded: parsed)
-            #expect(spki.algorithmIdentifier.algorithm == .AlgorithmIdentifier.idEcPublicKey)
+            #expect(spki.algorithmIdentifier.algorithm == TestIdentifier.idEcPublicKey)
             #expect(
                 try ISO.`8824`.ObjectIdentifier(asn1Any: spki.algorithmIdentifier.parameters!) == [
                     1, 3, 132, 0, 10,

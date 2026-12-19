@@ -48,13 +48,13 @@ struct SEC1PrivateKey: ISO.`8825`.DER.ImplicitlyTaggable {
         self.publicKey = publicKey
         self.algorithm = try algorithm.map { algorithmOID throws(ISO.`8824`.Error) in
             switch algorithmOID {
-            case ISO.`8824`.ObjectIdentifier.NamedCurves.secp256r1:
+            case TestIdentifier.secp256r1:
                 return .ecdsaP256
 
-            case ISO.`8824`.ObjectIdentifier.NamedCurves.secp384r1:
+            case TestIdentifier.secp384r1:
                 return .ecdsaP384
 
-            case ISO.`8824`.ObjectIdentifier.NamedCurves.secp521r1:
+            case TestIdentifier.secp521r1:
                 return .ecdsaP521
 
             default:
@@ -92,13 +92,13 @@ extension SEC1PrivateKey {
                 let oid: ISO.`8824`.ObjectIdentifier
                 switch algorithm {
                 case .ecdsaP256:
-                    oid = ISO.`8824`.ObjectIdentifier.NamedCurves.secp256r1
+                    oid = TestIdentifier.secp256r1
 
                 case .ecdsaP384:
-                    oid = ISO.`8824`.ObjectIdentifier.NamedCurves.secp384r1
+                    oid = TestIdentifier.secp384r1
 
                 case .ecdsaP521:
-                    oid = ISO.`8824`.ObjectIdentifier.NamedCurves.secp521r1
+                    oid = TestIdentifier.secp521r1
 
                 default:
                     throw ISO.`8824`.Error.invalidASN1Object(reason: "Unsupported algorithm")
