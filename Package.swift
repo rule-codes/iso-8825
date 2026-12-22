@@ -17,14 +17,6 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/iso", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8824", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/byte",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/standard-library-extensions",
-            branch: "main"
-        ),
     ],
     targets: [
         .target(
@@ -32,11 +24,6 @@ let package = Package(
             dependencies: [
                 .product(name: "ISO", package: "iso"),
                 .product(name: "ISO 8824", package: "iso-8824"),
-                .product(name: "Byte", package: "byte"),
-                .product(
-                    name: "Standard Library Extensions",
-                    package: "standard-library-extensions"
-                ),
             ]
         ),
         .testTarget(
