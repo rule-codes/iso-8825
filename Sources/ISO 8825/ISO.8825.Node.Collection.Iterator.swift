@@ -26,12 +26,9 @@ extension ISO.`8825`.Node.Collection.Iterator: IteratorProtocol {
 
         assert(nextNode.depth == self._depth + 1)
         guard nextNode.isConstructed else {
-            guard let dataBytes = nextNode.dataBytes else {
-                preconditionFailure("A primitive TLV always carries its data bytes")
-            }
             return ISO.`8825`.Node(
                 identifier: nextNode.identifier,
-                content: .primitive(dataBytes),
+                content: .primitive(nextNode.dataBytes),
                 encodedBytes: nextNode.encodedBytes
             )
         }
@@ -45,3 +42,6 @@ extension ISO.`8825`.Node.Collection.Iterator: IteratorProtocol {
         )
     }
 }
+
+extension ISO.`8825`.Node.Collection.Iterator: Swift.Equatable {}
+extension ISO.`8825`.Node.Collection.Iterator: Swift.Hashable {}

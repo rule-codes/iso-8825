@@ -11,42 +11,12 @@ extension ISO.`8825`.BER: Sendable {}
 extension ISO.`8825`.BER {
     @inlinable
     public static func parse(_ data: [UInt8]) throws(ISO.`8824`.Error) -> ISO.`8825`.Node {
-        return try parse(data[...])
+        try parse(ArraySlice(data))
     }
 
     @inlinable
     public static func parse(_ data: ArraySlice<UInt8>) throws(ISO.`8824`.Error) -> ISO.`8825`.Node {
-        var result = try ISO.`8825`.TLV.Parser.parse(data, encoding: .basic)
-
-        let firstNode = result.nodes.removeFirst()
-
-        let rootNode: ISO.`8825`.Node
-        if firstNode.isConstructed {
-
-            let nodeCollection = result.nodes.prefix { $0.depth > firstNode.depth }
-            result.nodes = result.nodes.dropFirst(nodeCollection.count)
-            rootNode = ISO.`8825`.Node(
-                identifier: firstNode.identifier,
-                content: .constructed(.init(nodes: nodeCollection, depth: firstNode.depth)),
-                encodedBytes: firstNode.encodedBytes
-            )
-        } else {
-            guard let dataBytes = firstNode.dataBytes else {
-                preconditionFailure("A primitive TLV always carries its data bytes")
-            }
-            rootNode = ISO.`8825`.Node(
-                identifier: firstNode.identifier,
-                content: .primitive(dataBytes),
-                encodedBytes: firstNode.encodedBytes
-            )
-        }
-
-        precondition(
-            result.nodes.count == 0,
-            "ISO.8825.TLV.Parser unexpectedly allowed multiple root nodes"
-        )
-
-        return rootNode
+        try ISO.`8825`.TLV.Parser.parse(data, encoding: .basic)
     }
 }
 
@@ -319,26 +289,11 @@ extension ISO.`8825`.BER {
         tagClass: ISO.`8824`.Identifier.Class,
         _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
     ) throws(ISO.`8824`.Error) -> T {
-        let expectedNodeID = ISO.`8824`.Identifier(tagWithNumber: tagNumber, tagClass: tagClass)
-        guard node.identifier == expectedNodeID else {
-
-            throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
-        }
-
-        guard case .constructed(let nodes) = node.content else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "Explicit tag \(expectedNodeID) for \(T.self) is primitive"
-            )
-        }
-
-        var nodeIterator = nodes.makeIterator()
-        guard let child = nodeIterator.next(), nodeIterator.next() == nil else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason:
-                    "Invalid number of child nodes for explicit tag \(expectedNodeID) for \(T.self)"
-            )
-        }
-
-        return try builder(child)
+        return try ISO.`8825`.DER.explicitlyTagged(
+            node,
+            tagNumber: tagNumber,
+            tagClass: tagClass,
+            builder
+        )
     }
 }

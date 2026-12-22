@@ -15,22 +15,4 @@ extension ISO.`8825`.EncodingRules {
 
     @inlinable
     var nonMinimalEncodedLengthsAllowed: Bool { self == .basic }
-
-    @inlinable
-    var constructedBitStringAllowed: Bool { self == .basic }
-
-    @inlinable
-    var relaxedTimestampsAllowed: Bool { self == .basic }
-
-    @inlinable
-    var defaultEncodableSequenceAllowed: Bool { self == .basic }
-
-    @inlinable
-    var defaultEncodableSETAllowed: Bool { self == .basic }
-
-    @inlinable
-    var unsortedSETAllowed: Bool { self == .basic }
-
-    @inlinable
-    var unsortedSETOFAllowed: Bool { self == .basic }
 }

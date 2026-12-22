@@ -11,7 +11,7 @@ extension ISO.`8825`.Integer: Sendable {}
 extension RandomAccessCollection where Element == UInt8 {
     @inlinable
     package func _trimLeadingExcessBytes() -> SubSequence {
-        var slice = self[...]
+        var slice = self[startIndex..<endIndex]
         guard let first = slice.first else {
 
             return slice
@@ -31,21 +31,10 @@ extension RandomAccessCollection where Element == UInt8 {
             return slice
         }
 
-        while slice.count > 1 {
-
-            if slice.first != wholeByte {
-                break
-            }
-
-            guard let second = slice.dropFirst().first else {
-                preconditionFailure("Loop condition violated: must be at least two bytes left")
-            }
-
-            if second & 0x80 != wholeByte & 0x80 {
-
-                break
-            }
-
+        while slice.first == wholeByte,
+            let second = slice.dropFirst().first,
+            second & 0x80 == wholeByte & 0x80
+        {
             slice = slice.dropFirst()
         }
 

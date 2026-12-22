@@ -2,16 +2,11 @@ public import ISO_8824
 
 extension ISO.`8825`.TLV {
     @usableFromInline
-    struct Parser: Sendable {
-        @usableFromInline
-        var nodes: ArraySlice<ISO.`8825`.TLV>
-
-        @inlinable
-        init(_ nodes: ArraySlice<ISO.`8825`.TLV>) {
-            self.nodes = nodes
-        }
-    }
+    enum Parser {}
 }
+
+@available(*, unavailable)
+extension ISO.`8825`.TLV.Parser: Sendable {}
 
 extension ISO.`8825`.TLV.Parser {
     @inlinable
@@ -21,14 +16,18 @@ extension ISO.`8825`.TLV.Parser {
     static func parse(
         _ data: ArraySlice<UInt8>,
         encoding rules: ISO.`8825`.EncodingRules
-    ) throws(ISO.`8824`.Error) -> Self {
+    ) throws(ISO.`8824`.Error) -> ISO.`8825`.Node {
         var data = data
         var nodes = [ISO.`8825`.TLV]()
         try _parseNode(from: &data, encoding: rules, depth: 1, into: &nodes)
         guard data.count == 0 else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Trailing unparsed data is present")
         }
-        return Self(nodes[...])
+        var roots = ISO.`8825`.Node.Collection.Iterator(nodes: ArraySlice(nodes), depth: 0)
+        guard let root = roots.next() else {
+            throw ISO.`8824`.Error.truncatedASN1Field()
+        }
+        return root
     }
 
     @inlinable
@@ -139,16 +138,14 @@ extension ISO.`8825`.TLV.Parser {
                 )
             )
             let lastIndex = nodes.endIndex - 1
-            repeat {
+            var ended = false
+            while !ended {
+                let child = nodes.endIndex
                 try _parseNode(from: &data, encoding: rules, depth: depth + 1, into: &nodes)
-            } while data.count > 0 && nodes.last?.isEndMarker == false
-            guard let endMarker = nodes.popLast() else {
-                preconditionFailure("Parsing a constructed indefinite-length TLV always appends nodes")
+                ended = nodes[child].isEndMarker
             }
-            let encodedBytes = originalData[..<endMarker.encodedBytes.endIndex]
-            nodes[lastIndex].encodedBytes = encodedBytes
+            nodes.removeLast()
+            nodes[lastIndex].encodedBytes = originalData[..<data.startIndex]
         }
     }
 }
-
-extension ISO.`8825`.TLV.Parser: Hashable {}

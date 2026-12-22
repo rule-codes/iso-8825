@@ -384,41 +384,11 @@ extension ISO.`8825`.DER {
 
     @inlinable
     public static func parse(_ data: [UInt8]) throws(ISO.`8824`.Error) -> ISO.`8825`.Node {
-        return try parse(data[...])
+        try parse(ArraySlice(data))
     }
 
     @inlinable
     public static func parse(_ data: ArraySlice<UInt8>) throws(ISO.`8824`.Error) -> ISO.`8825`.Node {
-        var result = try ISO.`8825`.TLV.Parser.parse(data, encoding: .distinguished)
-
-        let firstNode = result.nodes.removeFirst()
-
-        let rootNode: ISO.`8825`.Node
-        if firstNode.isConstructed {
-
-            let nodeCollection = result.nodes.prefix { $0.depth > firstNode.depth }
-            result.nodes = result.nodes.dropFirst(nodeCollection.count)
-            rootNode = ISO.`8825`.Node(
-                identifier: firstNode.identifier,
-                content: .constructed(.init(nodes: nodeCollection, depth: firstNode.depth)),
-                encodedBytes: firstNode.encodedBytes
-            )
-        } else {
-            guard let dataBytes = firstNode.dataBytes else {
-                preconditionFailure("A primitive TLV always carries its data bytes")
-            }
-            rootNode = ISO.`8825`.Node(
-                identifier: firstNode.identifier,
-                content: .primitive(dataBytes),
-                encodedBytes: firstNode.encodedBytes
-            )
-        }
-
-        precondition(
-            result.nodes.count == 0,
-            "ISO.8825.TLV.Parser unexpectedly allowed multiple root nodes"
-        )
-
-        return rootNode
+        try ISO.`8825`.TLV.Parser.parse(data, encoding: .distinguished)
     }
 }

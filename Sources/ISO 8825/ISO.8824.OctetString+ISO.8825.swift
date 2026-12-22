@@ -58,7 +58,7 @@ extension ISO.`8824`.OctetString: ISO.`8825`.DER.ImplicitlyTaggable, ISO.`8825`.
                 flattened += substring.bytes
             }
 
-            self.init(contentBytes: flattened[...])
+            self.init(contentBytes: ArraySlice(flattened))
 
         case .primitive(let content):
             self.init(contentBytes: content)

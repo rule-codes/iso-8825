@@ -18,7 +18,7 @@ extension ISO.`8825` {
         var encodedBytes: ArraySlice<UInt8>
 
         @usableFromInline
-        var dataBytes: ArraySlice<UInt8>?
+        var dataBytes: ArraySlice<UInt8>
 
         @inlinable
         init(
@@ -26,7 +26,7 @@ extension ISO.`8825` {
             depth: Int,
             isConstructed: Bool,
             encodedBytes: ArraySlice<UInt8>,
-            dataBytes: ArraySlice<UInt8>? = nil
+            dataBytes: ArraySlice<UInt8> = []
         ) {
             self.identifier = identifier
             self.depth = depth
@@ -40,14 +40,6 @@ extension ISO.`8825` {
 extension ISO.`8825`.TLV: Hashable {}
 
 extension ISO.`8825`.TLV: Sendable {}
-
-extension ISO.`8825`.TLV: CustomStringConvertible {
-    @inlinable
-    var description: String {
-        return
-            "ISO.8825.TLV(identifier: \(self.identifier), depth: \(self.depth), dataBytes: \(self.dataBytes?.count ?? 0))"
-    }
-}
 
 extension ISO.`8825`.TLV {
     @inlinable

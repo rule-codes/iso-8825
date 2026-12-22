@@ -67,7 +67,7 @@ extension ISO.`8824`.BitString: ISO.`8825`.DER.ImplicitlyTaggable, ISO.`8825`.BE
                 paddingBits = substring.paddingBits
             }
 
-            try self.init(bytes: flattened[...], paddingBits: paddingBits)
+            try self.init(bytes: ArraySlice(flattened), paddingBits: paddingBits)
 
         case .primitive:
             self = try Self(derEncoded: node, withIdentifier: identifier)

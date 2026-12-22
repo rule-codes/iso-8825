@@ -213,3 +213,6 @@ extension ISO.`8825`.DER.Serializer {
         self._serializedBytes.replaceSubrange(lengthStart..<lengthEnd, with: lengthBytes)
     }
 }
+
+extension ISO.`8825`.DER.Serializer: Swift.Equatable {}
+extension ISO.`8825`.DER.Serializer: Swift.Hashable {}
