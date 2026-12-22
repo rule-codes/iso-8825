@@ -55,5 +55,39 @@
                 } catch {}
             }
         }
+
+        // CEILING: The value keeps its DER bytes in one array.
+        @Test
+        func `ISO.8825.Any.init(erasing:withIdentifier:) keeps the encoding`() {
+            Self.record("ISO.`8825`.`Any`.init(erasing:withIdentifier:)", expected: 1) {
+                do {
+                    Benchmark.consume(try ISO.`8825`.`Any`(erasing: true, withIdentifier: .boolean))
+                } catch {}
+            }
+        }
+
+        // CEILING: The serializer keeps the bytes it writes in one array.
+        @Test
+        func `ISO.8825.DER.Serializer.serialize(_:explicitlyTaggedWithIdentifier:) holds its bytes`() {
+            Self.record("ISO.`8825`.DER.Serializer.serialize(_:explicitlyTaggedWithIdentifier:)", expected: 1) {
+                var serializer = ISO.`8825`.DER.Serializer()
+                do {
+                    try serializer.serialize(true, explicitlyTaggedWithIdentifier: .sequence)
+                } catch {}
+                Benchmark.consume(serializer)
+            }
+        }
+
+        // CEILING: The serializer keeps the bytes it writes in one array.
+        @Test
+        func `ISO.8825.DER.Serializer.serialize(_:explicitlyTaggedWithTagNumber:tagClass:) holds its bytes`() {
+            Self.record("ISO.`8825`.DER.Serializer.serialize(_:explicitlyTaggedWithTagNumber:tagClass:)", expected: 1) {
+                var serializer = ISO.`8825`.DER.Serializer()
+                do {
+                    try serializer.serialize(true, explicitlyTaggedWithTagNumber: 0, tagClass: .contextSpecific)
+                } catch {}
+                Benchmark.consume(serializer)
+            }
+        }
     }
 #endif
