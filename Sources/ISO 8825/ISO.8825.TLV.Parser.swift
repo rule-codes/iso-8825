@@ -64,6 +64,12 @@ extension ISO.`8825`.TLV.Parser {
             identifier = ISO.`8824`.Identifier(shortIdentifier: rawIdentifier)
         }
 
+        guard identifier.tagClass != .universal || identifier.tagNumber != 0 else {
+            throw ISO.`8824`.Error.invalidASN1Object(
+                reason: "Universal tag 0 is reserved for the end of an indefinite length"
+            )
+        }
+
         guard let wideLength = try data._readLength(!rules.nonMinimalEncodedLengthsAllowed)
         else {
             throw ISO.`8824`.Error.truncatedASN1Field()
@@ -138,13 +144,9 @@ extension ISO.`8825`.TLV.Parser {
                 )
             )
             let lastIndex = nodes.endIndex - 1
-            var ended = false
-            while !ended {
-                let child = nodes.endIndex
+            while !data._popEndMarker() {
                 try _parseNode(from: &data, encoding: rules, depth: depth + 1, into: &nodes)
-                ended = nodes[child].isEndMarker
             }
-            nodes.removeLast()
             nodes[lastIndex].encodedBytes = originalData[..<data.startIndex]
         }
     }

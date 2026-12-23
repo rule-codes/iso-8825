@@ -141,6 +141,18 @@ extension ISO.`8825`.Integer.Representable where Self: FixedWidthInteger {
         try self.init(derIntegerBytes: bytes)
     }
 
+    @inlinable
+    public func serialize(
+        into coder: inout ISO.`8825`.DER.Serializer,
+        withIdentifier identifier: ISO.`8824`.Identifier
+    ) throws(ISO.`8824`.Error) {
+        let magnitudeBits = Self.bitWidth - (self < 0 ? ~self : self).leadingZeroBitCount
+        coder.appendPrimitiveNode(identifier: identifier) { bytes in
+            for octet in (0...magnitudeBits / 8).reversed() {
+                bytes.append(UInt8(truncatingIfNeeded: self >> (octet * 8)))
+            }
+        }
+    }
 }
 
 extension Int8: ISO.`8825`.Integer.Representable {}

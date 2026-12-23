@@ -26,6 +26,15 @@ extension ArraySlice: ISO.`8825`.Integer.Representable where Element == UInt8 {
 
 extension ArraySlice where Element == UInt8 {
     @inlinable
+    package mutating func _popEndMarker() -> Bool {
+        guard self.first == 0, self.dropFirst().first == 0 else {
+            return false
+        }
+        self = self.dropFirst(2)
+        return true
+    }
+
+    @inlinable
     package mutating func _readLength(_ minimalEncoding: Bool) throws(ISO.`8824`.Error) -> ISO.`8825`.Length? {
         guard let firstByte = self.popFirst() else {
             return nil

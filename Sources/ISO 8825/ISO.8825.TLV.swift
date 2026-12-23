@@ -40,13 +40,3 @@ extension ISO.`8825` {
 extension ISO.`8825`.TLV: Hashable {}
 
 extension ISO.`8825`.TLV: Sendable {}
-
-extension ISO.`8825`.TLV {
-    @inlinable
-    var isEndMarker: Bool {
-        self.identifier.tagClass == .universal
-            && self.identifier.tagNumber == 0
-            && self.isConstructed == false
-            && self.encodedBytes.elementsEqual([0x00, 0x00])
-    }
-}

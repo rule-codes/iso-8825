@@ -22,13 +22,46 @@ struct `ISO.8825.BER Tests` {
         #expect(throws: ISO.`8824`.Error.truncatedASN1Field()) { try BER.parse([0x30, 0x80]) }
     }
 
+    @Test(
+        arguments: [
+            [0x00, 0x00],
+            [0x30, 0x02, 0x00, 0x00],
+            [0x30, 0x80, 0x30, 0x02, 0x00, 0x00, 0x00, 0x00],
+            [0x30, 0x80, 0x30, 0x02, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00],
+            [0x30, 0x80, 0x00, 0x01, 0x41, 0x00, 0x00],
+            [0x30, 0x80, 0x00, 0x81, 0x00, 0x00, 0x00],
+            [0x30, 0x80, 0x20, 0x00, 0x00, 0x00],
+            [0x30, 0x80, 0x20, 0x80, 0x00, 0x00, 0x00, 0x00],
+        ] as [[UInt8]]
+    )
+    func `universal tag 0 is refused except as the end of an indefinite length`(bytes: [UInt8]) {
+        let error = #expect(throws: ISO.`8824`.Error.self) { try BER.parse(bytes) }
+        #expect(error?.code == .invalidASN1Object)
+    }
+
+    @Test(arguments: [[0x00, 0x00], [0x30, 0x02, 0x00, 0x00], [0x30, 0x02, 0x20, 0x00]] as [[UInt8]])
+    func `DER refuses universal tag 0`(bytes: [UInt8]) {
+        let error = #expect(throws: ISO.`8824`.Error.self) { try ISO.`8825`.DER.parse(bytes) }
+        #expect(error?.code == .invalidASN1Object)
+    }
+
     @Test
-    func `an end marker inside a value of definite length does not end the value around it`() throws {
-        let bytes: [UInt8] = [0x30, 0x80, 0x30, 0x02, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00]
+    func `tag 0 of another class is read`() throws {
+        #expect(try BER.parse([0x80, 0x00]).encodedBytes == [0x80, 0x00])
+        #expect(try ISO.`8825`.DER.parse([0xA0, 0x00]).encodedBytes == [0xA0, 0x00])
+    }
+
+    @Test
+    func `each indefinite length ends at its own level`() throws {
+        let inner: [UInt8] = [0x31, 0x80, 0x30, 0x80, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00]
+        let last: [UInt8] = [0x02, 0x01, 0x07]
+        let bytes = [0x30, 0x80] + inner + last + [0x00, 0x00]
         let node = try BER.parse(bytes)
         guard case .constructed(let nodes) = node.content else { throw ISO.`8824`.Error.unexpectedFieldType(node.identifier) }
-        #expect(nodes.map(\.identifier) == [.sequence, .null])
+        #expect(nodes.map { Array($0.encodedBytes) } == [inner, last])
         #expect(node.encodedBytes.elementsEqual(bytes))
+        #expect(throws: ISO.`8824`.Error.truncatedASN1Field()) { try BER.parse(bytes.dropLast(2)) }
+        #expect(throws: ISO.`8824`.Error.self) { try BER.parse(bytes + [0x00, 0x00]) }
     }
 
     @Test
