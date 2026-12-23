@@ -23,11 +23,11 @@ extension ISO.`8825`.BER {
 extension ISO.`8825`.BER {
 
     @inlinable
-    public static func sequence<T>(
+    public static func sequence<T, E: ISO.`8825`.Failure>(
         _ node: ISO.`8825`.Node,
         identifier: ISO.`8824`.Identifier,
-        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(E) -> T
+    ) throws(E) -> T {
         return try ISO.`8825`.DER.sequence(node, identifier: identifier, builder)
     }
 
@@ -36,13 +36,13 @@ extension ISO.`8825`.BER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         rootNode: ISO.`8825`.Node
-    ) throws(ISO.`8824`.Error) -> [T] {
+    ) throws(T.Failure) -> [T] {
         guard rootNode.identifier == identifier, case .constructed(let nodes) = rootNode.content
         else {
-            throw ISO.`8824`.Error.unexpectedFieldType(rootNode.identifier)
+            throw T.Failure(.unexpectedFieldType(rootNode.identifier))
         }
 
-        return try nodes.map { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T in
+        return try nodes.map { (node: ISO.`8825`.Node) throws(T.Failure) -> T in
             try T(berEncoded: node)
         }
     }
@@ -52,23 +52,21 @@ extension ISO.`8825`.BER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         nodes: inout ISO.`8825`.Node.Collection.Iterator
-    ) throws(ISO.`8824`.Error) -> [T] {
+    ) throws(T.Failure) -> [T] {
         guard let node = nodes.next() else {
 
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "No sequence node available for \(T.self) and identifier \(identifier)"
-            )
+            throw T.Failure(.invalidASN1Object(reason: "No sequence node available for \(T.self) and identifier \(identifier)"))
         }
 
         return try sequence(of: T.self, identifier: identifier, rootNode: node)
     }
 
     @inlinable
-    public static func set<T>(
+    public static func set<T, E: ISO.`8825`.Failure>(
         _ node: ISO.`8825`.Node,
         identifier: ISO.`8824`.Identifier,
-        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(E) -> T
+    ) throws(E) -> T {
 
         return try sequence(node, identifier: identifier, builder)
     }
@@ -78,12 +76,10 @@ extension ISO.`8825`.BER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         nodes: inout ISO.`8825`.Node.Collection.Iterator
-    ) throws(ISO.`8824`.Error) -> [T] {
+    ) throws(T.Failure) -> [T] {
         guard let node = nodes.next() else {
 
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "No set node available for \(T.self) and identifier \(identifier)"
-            )
+            throw T.Failure(.invalidASN1Object(reason: "No set node available for \(T.self) and identifier \(identifier)"))
         }
 
         return try Self.set(of: T.self, identifier: identifier, rootNode: node)
@@ -94,9 +90,9 @@ extension ISO.`8825`.BER {
         of type: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         rootNode: ISO.`8825`.Node
-    ) throws(ISO.`8824`.Error) -> [T] {
-        try self.lazySet(of: type, identifier: identifier, rootNode: rootNode)
-            .map { (element: Result<T, ISO.`8824`.Error>) throws(ISO.`8824`.Error) -> T in
+    ) throws(T.Failure) -> [T] {
+        try T.Failure.encoding { () throws(ISO.`8824`.Error) in try self.lazySet(of: type, identifier: identifier, rootNode: rootNode) }
+            .map { (element: Result<T, T.Failure>) throws(T.Failure) -> T in
                 try element.get()
             }
     }
@@ -114,7 +110,7 @@ extension ISO.`8825`.BER {
 
         return .init(
             nodes.lazy.map { node in
-                Result { () throws(ISO.`8824`.Error) -> T in try T(berEncoded: node) }
+                Result { () throws(T.Failure) -> T in try T(berEncoded: node) }
             }
         )
     }
@@ -123,12 +119,12 @@ extension ISO.`8825`.BER {
 extension ISO.`8825`.BER {
 
     @inlinable
-    public static func optionalExplicitlyTagged<T>(
+    public static func optionalExplicitlyTagged<T, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T? {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T? {
         return try ISO.`8825`.DER.optionalExplicitlyTagged(
             &nodes,
             tagNumber: tagNumber,
@@ -144,7 +140,7 @@ extension ISO.`8825`.BER {
     public static func optionalImplicitlyTagged<T: ISO.`8825`.BER.ImplicitlyTaggable>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tag: ISO.`8824`.Identifier = T.defaultIdentifier
-    ) throws(ISO.`8824`.Error) -> T? {
+    ) throws(T.Failure) -> T? {
         var localNodesCopy = nodes
         guard let node = localNodesCopy.next() else {
 
@@ -178,12 +174,12 @@ extension ISO.`8825`.BER {
 extension ISO.`8825`.BER {
 
     @inlinable
-    public static func decodeDefault<T: ISO.`8825`.BER.Parseable & Equatable>(
+    public static func decodeDefault<T: ISO.`8825`.BER.Parseable & Equatable, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         identifier: ISO.`8824`.Identifier,
         defaultValue: T,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
 
         var localNodesCopy = nodes
         guard let node = localNodesCopy.next() else {
@@ -206,9 +202,9 @@ extension ISO.`8825`.BER {
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         identifier: ISO.`8824`.Identifier,
         defaultValue: T
-    ) throws(ISO.`8824`.Error) -> T {
+    ) throws(T.Failure) -> T {
         return try Self.decodeDefault(&nodes, identifier: identifier, defaultValue: defaultValue) {
-            (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T in
+            (node: ISO.`8825`.Node) throws(T.Failure) -> T in
             try T(berEncoded: node)
         }
     }
@@ -217,7 +213,7 @@ extension ISO.`8825`.BER {
     public static func decodeDefault<T: ISO.`8825`.BER.ImplicitlyTaggable & Equatable>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         defaultValue: T
-    ) throws(ISO.`8824`.Error) -> T {
+    ) throws(T.Failure) -> T {
         return try Self.decodeDefault(
             &nodes,
             identifier: T.defaultIdentifier,
@@ -226,13 +222,13 @@ extension ISO.`8825`.BER {
     }
 
     @inlinable
-    public static func decodeDefaultExplicitlyTagged<T: ISO.`8825`.BER.Parseable & Equatable>(
+    public static func decodeDefaultExplicitlyTagged<T: ISO.`8825`.BER.Parseable & Equatable, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
         defaultValue: T,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
         guard
             let result = try optionalExplicitlyTagged(
                 &nodes,
@@ -253,13 +249,13 @@ extension ISO.`8825`.BER {
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
         defaultValue: T
-    ) throws(ISO.`8824`.Error) -> T {
+    ) throws(T.Failure) -> T {
         return try Self.decodeDefaultExplicitlyTagged(
             &nodes,
             tagNumber: tagNumber,
             tagClass: tagClass,
             defaultValue: defaultValue
-        ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T in
+        ) { (node: ISO.`8825`.Node) throws(T.Failure) -> T in
             try T(berEncoded: node)
         }
     }
@@ -268,12 +264,12 @@ extension ISO.`8825`.BER {
 extension ISO.`8825`.BER {
 
     @inlinable
-    public static func explicitlyTagged<T>(
+    public static func explicitlyTagged<T, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
         return try ISO.`8825`.DER.explicitlyTagged(
             &nodes,
             tagNumber: tagNumber,
@@ -283,12 +279,12 @@ extension ISO.`8825`.BER {
     }
 
     @inlinable
-    public static func explicitlyTagged<T>(
+    public static func explicitlyTagged<T, E: ISO.`8825`.Failure>(
         _ node: ISO.`8825`.Node,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
         return try ISO.`8825`.DER.explicitlyTagged(
             node,
             tagNumber: tagNumber,

@@ -9,7 +9,7 @@ extension ISO.`8825` {
         var _serializedBytes: ArraySlice<UInt8>
 
         @inlinable
-        public init<ASN1Type: ISO.`8825`.DER.Serializable>(erasing: ASN1Type) throws(ISO.`8824`.Error) {
+        public init<ASN1Type: ISO.`8825`.DER.Serializable>(erasing: ASN1Type) throws(ASN1Type.Failure) {
             var serializer = ISO.`8825`.DER.Serializer()
             try erasing.serialize(into: &serializer)
             self._serializedBytes = ArraySlice(serializer._serializedBytes)
@@ -19,7 +19,7 @@ extension ISO.`8825` {
         public init<ASN1Type: ISO.`8825`.DER.ImplicitlyTaggable>(
             erasing: ASN1Type,
             withIdentifier identifier: ISO.`8824`.Identifier
-        ) throws(ISO.`8824`.Error) {
+        ) throws(ASN1Type.Failure) {
             var serializer = ISO.`8825`.DER.Serializer()
             try erasing.serialize(into: &serializer, withIdentifier: identifier)
             self._serializedBytes = ArraySlice(serializer._serializedBytes)
@@ -50,7 +50,7 @@ extension ISO.`8825`.`Any`: CustomStringConvertible {
 extension ISO.`8825`.DER.Parseable {
 
     @inlinable
-    public init(asn1Any: ISO.`8825`.`Any`) throws(ISO.`8824`.Error) {
+    public init(asn1Any: ISO.`8825`.`Any`) throws(Failure) {
         try self.init(derEncoded: asn1Any._serializedBytes)
     }
 }
@@ -61,7 +61,7 @@ extension ISO.`8825`.DER.ImplicitlyTaggable {
     public init(
         asn1Any: ISO.`8825`.`Any`,
         withIdentifier identifier: ISO.`8824`.Identifier
-    ) throws(ISO.`8824`.Error) {
+    ) throws(Failure) {
         try self.init(derEncoded: asn1Any._serializedBytes, withIdentifier: identifier)
     }
 }
@@ -69,7 +69,7 @@ extension ISO.`8825`.DER.ImplicitlyTaggable {
 extension ISO.`8825`.BER.Parseable {
 
     @inlinable
-    public init(berASN1Any: ISO.`8825`.`Any`) throws(ISO.`8824`.Error) {
+    public init(berASN1Any: ISO.`8825`.`Any`) throws(Failure) {
         try self.init(berEncoded: berASN1Any._serializedBytes)
     }
 }
@@ -80,7 +80,7 @@ extension ISO.`8825`.BER.ImplicitlyTaggable {
     public init(
         berASN1Any: ISO.`8825`.`Any`,
         withIdentifier identifier: ISO.`8824`.Identifier
-    ) throws(ISO.`8824`.Error) {
+    ) throws(Failure) {
         try self.init(berEncoded: berASN1Any._serializedBytes, withIdentifier: identifier)
     }
 }

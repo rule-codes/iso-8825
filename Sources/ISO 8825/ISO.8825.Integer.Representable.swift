@@ -4,7 +4,7 @@ extension ISO.`8825`.Integer {
 
     public protocol Representable: ISO.`8824`.Integer.Representable, ISO.`8825`.DER.ImplicitlyTaggable,
         ISO.`8825`.BER.ImplicitlyTaggable
-    {
+    where Failure == ISO.`8824`.Error {
 
         init(derIntegerBytes: ArraySlice<UInt8>) throws(ISO.`8824`.Error)
 

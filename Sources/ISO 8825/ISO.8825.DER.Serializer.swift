@@ -41,7 +41,7 @@ extension ISO.`8825`.DER.Serializer {
     @inlinable
     public mutating func serialize<T: ISO.`8825`.DER.Serializable>(
         _ node: T
-    ) throws(ISO.`8824`.Error) {
+    ) throws(T.Failure) {
         try node.serialize(into: &self)
     }
 
@@ -50,7 +50,7 @@ extension ISO.`8825`.DER.Serializer {
         _ node: T,
         explicitlyTaggedWithTagNumber tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class
-    ) throws(ISO.`8824`.Error) {
+    ) throws(T.Failure) {
         let identifier = ISO.`8824`.Identifier(tagWithNumber: tagNumber, tagClass: tagClass)
         return try self.serialize(node, explicitlyTaggedWithIdentifier: identifier)
     }
@@ -59,9 +59,9 @@ extension ISO.`8825`.DER.Serializer {
     public mutating func serialize<T: ISO.`8825`.DER.Serializable>(
         _ node: T,
         explicitlyTaggedWithIdentifier identifier: ISO.`8824`.Identifier
-    ) throws(ISO.`8824`.Error) {
+    ) throws(T.Failure) {
         try self.appendConstructedNode(identifier: identifier) {
-            (coder: inout Self) throws(ISO.`8824`.Error) in
+            (coder: inout Self) throws(T.Failure) in
             try coder.serialize(node)
         }
     }
@@ -69,7 +69,7 @@ extension ISO.`8825`.DER.Serializer {
     @inlinable
     public mutating func serializeOptionalImplicitlyTagged<T: ISO.`8825`.DER.Serializable>(
         _ node: T?
-    ) throws(ISO.`8824`.Error) {
+    ) throws(T.Failure) {
         if let node {
             try self.serialize(node)
         }
@@ -79,7 +79,7 @@ extension ISO.`8825`.DER.Serializer {
     public mutating func serializeOptionalImplicitlyTagged<T: ISO.`8825`.DER.ImplicitlyTaggable>(
         _ node: T?,
         withIdentifier identifier: ISO.`8824`.Identifier
-    ) throws(ISO.`8824`.Error) {
+    ) throws(T.Failure) {
         if let node {
             try node.serialize(into: &self, withIdentifier: identifier)
         }
@@ -102,9 +102,9 @@ extension ISO.`8825`.DER.Serializer {
     public mutating func serializeSequenceOf<Elements: Swift.Sequence>(
         _ elements: Elements,
         identifier: ISO.`8824`.Identifier = .sequence
-    ) throws(ISO.`8824`.Error) where Elements.Element: ISO.`8825`.DER.Serializable {
+    ) throws(Elements.Element.Failure) where Elements.Element: ISO.`8825`.DER.Serializable {
         try self.appendConstructedNode(identifier: identifier) {
-            (coder: inout Self) throws(ISO.`8824`.Error) in
+            (coder: inout Self) throws(Elements.Element.Failure) in
             for element in elements {
                 try coder.serialize(element)
             }
@@ -115,11 +115,11 @@ extension ISO.`8825`.DER.Serializer {
     public mutating func serializeSetOf<Elements: Swift.Sequence>(
         _ elements: Elements,
         identifier: ISO.`8824`.Identifier = .set
-    ) throws(ISO.`8824`.Error) where Elements.Element: ISO.`8825`.DER.Serializable {
+    ) throws(Elements.Element.Failure) where Elements.Element: ISO.`8825`.DER.Serializable {
 
         var intermediateSerializer = ISO.`8825`.DER.Serializer()
         let serializedRanges = try elements.map {
-            (element: Elements.Element) throws(ISO.`8824`.Error) -> Range<Int> in
+            (element: Elements.Element) throws(Elements.Element.Failure) -> Range<Int> in
             let startIndex = intermediateSerializer.serializedBytes.endIndex
             try intermediateSerializer.serialize(element)
             let endIndex = intermediateSerializer.serializedBytes.endIndex

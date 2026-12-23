@@ -1,7 +1,7 @@
 public import ISO_8824
 
 extension ISO.`8825` {
-    public struct Members<T> {
+    public struct Members<T: ISO.`8825`.DER.Parseable> {
         @usableFromInline
         var wrapped: Wrapped
 
@@ -15,12 +15,12 @@ extension ISO.`8825` {
 extension ISO.`8825`.Members {
     @usableFromInline
     package typealias Wrapped = LazyMapSequence<
-        LazySequence<(ISO.`8825`.Node.Collection)>.Elements, Result<T, ISO.`8824`.Error>
+        LazySequence<(ISO.`8825`.Node.Collection)>.Elements, Result<T, T.Failure>
     >
 }
 
 extension ISO.`8825`.Members: Swift.Sequence {
-    public typealias Element = Result<T, ISO.`8824`.Error>
+    public typealias Element = Result<T, T.Failure>
 
     @inlinable
     public func makeIterator() -> Iterator {

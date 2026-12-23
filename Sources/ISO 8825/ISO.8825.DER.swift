@@ -11,13 +11,13 @@ extension ISO.`8825`.DER: Sendable {}
 extension ISO.`8825`.DER {
 
     @inlinable
-    public static func sequence<T>(
+    public static func sequence<T, E: ISO.`8825`.Failure>(
         _ node: ISO.`8825`.Node,
         identifier: ISO.`8824`.Identifier,
-        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(E) -> T
+    ) throws(E) -> T {
         guard node.identifier == identifier, case .constructed(let nodes) = node.content else {
-            throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
+            throw E(.unexpectedFieldType(node.identifier))
         }
 
         var iterator = nodes.makeIterator()
@@ -25,7 +25,7 @@ extension ISO.`8825`.DER {
         let result = try builder(&iterator)
 
         guard iterator.next() == nil else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "Unconsumed sequence nodes")
+            throw E(.invalidASN1Object(reason: "Unconsumed sequence nodes"))
         }
 
         return result
@@ -36,13 +36,13 @@ extension ISO.`8825`.DER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         rootNode: ISO.`8825`.Node
-    ) throws(ISO.`8824`.Error) -> [T] {
+    ) throws(T.Failure) -> [T] {
         guard rootNode.identifier == identifier, case .constructed(let nodes) = rootNode.content
         else {
-            throw ISO.`8824`.Error.unexpectedFieldType(rootNode.identifier)
+            throw T.Failure(.unexpectedFieldType(rootNode.identifier))
         }
 
-        return try nodes.map { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T in
+        return try nodes.map { (node: ISO.`8825`.Node) throws(T.Failure) -> T in
             try T(derEncoded: node)
         }
     }
@@ -52,31 +52,27 @@ extension ISO.`8825`.DER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         nodes: inout ISO.`8825`.Node.Collection.Iterator
-    ) throws(ISO.`8824`.Error) -> [T] {
+    ) throws(T.Failure) -> [T] {
         guard let node = nodes.next() else {
 
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "No sequence node available for \(T.self) and identifier \(identifier)"
-            )
+            throw T.Failure(.invalidASN1Object(reason: "No sequence node available for \(T.self) and identifier \(identifier)"))
         }
 
         return try sequence(of: T.self, identifier: identifier, rootNode: node)
     }
 
     @inlinable
-    public static func set<T>(
+    public static func set<T, E: ISO.`8825`.Failure>(
         _ node: ISO.`8825`.Node,
         identifier: ISO.`8824`.Identifier,
-        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (inout ISO.`8825`.Node.Collection.Iterator) throws(E) -> T
+    ) throws(E) -> T {
         guard node.identifier == identifier, case .constructed(let nodes) = node.content else {
-            throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
+            throw E(.unexpectedFieldType(node.identifier))
         }
 
         guard nodes.isOrderedAccordingToSetSemantics() else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "SET fields are not in canonical tag order"
-            )
+            throw E(.invalidASN1Object(reason: "SET fields are not in canonical tag order"))
         }
 
         return try sequence(node, identifier: identifier, builder)
@@ -87,12 +83,10 @@ extension ISO.`8825`.DER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         nodes: inout ISO.`8825`.Node.Collection.Iterator
-    ) throws(ISO.`8824`.Error) -> [T] {
+    ) throws(T.Failure) -> [T] {
         guard let node = nodes.next() else {
 
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "No set node available for \(T.self) and identifier \(identifier)"
-            )
+            throw T.Failure(.invalidASN1Object(reason: "No set node available for \(T.self) and identifier \(identifier)"))
         }
 
         return try Self.set(of: T.self, identifier: identifier, rootNode: node)
@@ -103,9 +97,9 @@ extension ISO.`8825`.DER {
         of type: T.Type = T.self,
         identifier: ISO.`8824`.Identifier,
         rootNode: ISO.`8825`.Node
-    ) throws(ISO.`8824`.Error) -> [T] {
-        try self.lazySet(of: type, identifier: identifier, rootNode: rootNode)
-            .map { (element: Result<T, ISO.`8824`.Error>) throws(ISO.`8824`.Error) -> T in
+    ) throws(T.Failure) -> [T] {
+        try T.Failure.encoding { () throws(ISO.`8824`.Error) in try self.lazySet(of: type, identifier: identifier, rootNode: rootNode) }
+            .map { (element: Result<T, T.Failure>) throws(T.Failure) -> T in
                 try element.get()
             }
     }
@@ -129,7 +123,7 @@ extension ISO.`8825`.DER {
 
         return .init(
             nodes.lazy.map { node in
-                Result { () throws(ISO.`8824`.Error) -> T in try T(derEncoded: node) }
+                Result { () throws(T.Failure) -> T in try T(derEncoded: node) }
             }
         )
     }
@@ -138,12 +132,12 @@ extension ISO.`8825`.DER {
 extension ISO.`8825`.DER {
 
     @inlinable
-    public static func optionalExplicitlyTagged<T>(
+    public static func optionalExplicitlyTagged<T, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T? {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T? {
         var localNodesCopy = nodes
         guard let node = localNodesCopy.next() else {
 
@@ -160,18 +154,12 @@ extension ISO.`8825`.DER {
         nodes = localNodesCopy
 
         guard case .constructed(let nodes) = node.content else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason:
-                    "Explicit tags should always be constructed, got \(node.identifier) which is not."
-            )
+            throw E(.invalidASN1Object(reason: "Explicit tags should always be constructed, got \(node.identifier) which is not."))
         }
 
         var nodeIterator = nodes.makeIterator()
         guard let child = nodeIterator.next(), nodeIterator.next() == nil else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason:
-                    "Too many child nodes in optionally tagged node of \(T.self) with identifier \(expectedNodeID)"
-            )
+            throw E(.invalidASN1Object(reason: "Too many child nodes in optionally tagged node of \(T.self) with identifier \(expectedNodeID)"))
         }
 
         return try builder(child)
@@ -184,7 +172,7 @@ extension ISO.`8825`.DER {
     public static func optionalImplicitlyTagged<T: ISO.`8825`.DER.ImplicitlyTaggable>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tag: ISO.`8824`.Identifier = T.defaultIdentifier
-    ) throws(ISO.`8824`.Error) -> T? {
+    ) throws(T.Failure) -> T? {
         var localNodesCopy = nodes
         guard let node = localNodesCopy.next() else {
 
@@ -227,12 +215,12 @@ extension ISO.`8825`.DER {
 extension ISO.`8825`.DER {
 
     @inlinable
-    public static func decodeDefault<T: ISO.`8825`.DER.Parseable & Equatable>(
+    public static func decodeDefault<T: ISO.`8825`.DER.Parseable & Equatable, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         identifier: ISO.`8824`.Identifier,
         defaultValue: T,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
 
         var localNodesCopy = nodes
         guard let node = localNodesCopy.next() else {
@@ -249,10 +237,7 @@ extension ISO.`8825`.DER {
         let parsed = try builder(node)
 
         guard parsed != defaultValue else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason:
-                    "DEFAULT for \(T.self) with identifier \(identifier) present in DER but encoded at default value \(defaultValue)"
-            )
+            throw E(.invalidASN1Object(reason: "DEFAULT for \(T.self) with identifier \(identifier) present in DER but encoded at default value \(defaultValue)"))
         }
 
         return parsed
@@ -263,9 +248,9 @@ extension ISO.`8825`.DER {
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         identifier: ISO.`8824`.Identifier,
         defaultValue: T
-    ) throws(ISO.`8824`.Error) -> T {
+    ) throws(T.Failure) -> T {
         return try Self.decodeDefault(&nodes, identifier: identifier, defaultValue: defaultValue) {
-            (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T in
+            (node: ISO.`8825`.Node) throws(T.Failure) -> T in
             try T(derEncoded: node)
         }
     }
@@ -274,7 +259,7 @@ extension ISO.`8825`.DER {
     public static func decodeDefault<T: ISO.`8825`.DER.ImplicitlyTaggable & Equatable>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         defaultValue: T
-    ) throws(ISO.`8824`.Error) -> T {
+    ) throws(T.Failure) -> T {
         return try Self.decodeDefault(
             &nodes,
             identifier: T.defaultIdentifier,
@@ -283,13 +268,13 @@ extension ISO.`8825`.DER {
     }
 
     @inlinable
-    public static func decodeDefaultExplicitlyTagged<T: ISO.`8825`.DER.Parseable & Equatable>(
+    public static func decodeDefaultExplicitlyTagged<T: ISO.`8825`.DER.Parseable & Equatable, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
         defaultValue: T,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
         guard
             let result = try optionalExplicitlyTagged(
                 &nodes,
@@ -302,10 +287,7 @@ extension ISO.`8825`.DER {
         }
         guard result != defaultValue else {
 
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason:
-                    "DEFAULT for \(T.self) with tag number \(tagNumber) and class \(tagClass) present in DER but encoded at default value \(defaultValue)"
-            )
+            throw E(.invalidASN1Object(reason: "DEFAULT for \(T.self) with tag number \(tagNumber) and class \(tagClass) present in DER but encoded at default value \(defaultValue)"))
         }
 
         return result
@@ -317,13 +299,13 @@ extension ISO.`8825`.DER {
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
         defaultValue: T
-    ) throws(ISO.`8824`.Error) -> T {
+    ) throws(T.Failure) -> T {
         return try Self.decodeDefaultExplicitlyTagged(
             &nodes,
             tagNumber: tagNumber,
             tagClass: tagClass,
             defaultValue: defaultValue
-        ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T in
+        ) { (node: ISO.`8825`.Node) throws(T.Failure) -> T in
             try T(derEncoded: node)
         }
     }
@@ -332,48 +314,40 @@ extension ISO.`8825`.DER {
 extension ISO.`8825`.DER {
 
     @inlinable
-    public static func explicitlyTagged<T>(
+    public static func explicitlyTagged<T, E: ISO.`8825`.Failure>(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
         guard let node = nodes.next() else {
 
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason:
-                    "Explicitly tagged node for \(T.self) with tag number \(tagNumber) and class \(tagClass) not present"
-            )
+            throw E(.invalidASN1Object(reason: "Explicitly tagged node for \(T.self) with tag number \(tagNumber) and class \(tagClass) not present"))
         }
 
         return try self.explicitlyTagged(node, tagNumber: tagNumber, tagClass: tagClass, builder)
     }
 
     @inlinable
-    public static func explicitlyTagged<T>(
+    public static func explicitlyTagged<T, E: ISO.`8825`.Failure>(
         _ node: ISO.`8825`.Node,
         tagNumber: UInt,
         tagClass: ISO.`8824`.Identifier.Class,
-        _ builder: (ISO.`8825`.Node) throws(ISO.`8824`.Error) -> T
-    ) throws(ISO.`8824`.Error) -> T {
+        _ builder: (ISO.`8825`.Node) throws(E) -> T
+    ) throws(E) -> T {
         let expectedNodeID = ISO.`8824`.Identifier(tagWithNumber: tagNumber, tagClass: tagClass)
         guard node.identifier == expectedNodeID else {
 
-            throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
+            throw E(.unexpectedFieldType(node.identifier))
         }
 
         guard case .constructed(let nodes) = node.content else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "Explicit tag \(expectedNodeID) for \(T.self) is primitive"
-            )
+            throw E(.invalidASN1Object(reason: "Explicit tag \(expectedNodeID) for \(T.self) is primitive"))
         }
 
         var nodeIterator = nodes.makeIterator()
         guard let child = nodeIterator.next(), nodeIterator.next() == nil else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason:
-                    "Invalid number of child nodes for explicit tag \(expectedNodeID) for \(T.self)"
-            )
+            throw E(.invalidASN1Object(reason: "Invalid number of child nodes for explicit tag \(expectedNodeID) for \(T.self)"))
         }
 
         return try builder(child)

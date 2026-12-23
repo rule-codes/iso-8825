@@ -24,7 +24,7 @@ struct PKCS8PrivateKey: ISO.`8825`.DER.ImplicitlyTaggable {
                 &nodes,
                 tagNumber: 0,
                 tagClass: .contextSpecific
-            ) { _ in }
+            ) { _ throws(ISO.`8824`.Error) in }
 
             let sec1PrivateKeyNode = try ISO.`8825`.DER.parse(privateKeyBytes.bytes)
             let sec1PrivateKey = try SEC1PrivateKey(derEncoded: sec1PrivateKeyNode)

@@ -258,7 +258,7 @@ extension `ISO 8825 Tests` {
             }
             do {
                 let error = #expect(throws: ISO.`8824`.Error.self) {
-                    try ISO.`8825`.DER.sequence(parsed, identifier: .sequence, { _ in })
+                    try ISO.`8825`.DER.sequence(parsed, identifier: .sequence, { _ throws(ISO.`8824`.Error) in })
                 }
                 #expect(error?.code == .unexpectedFieldType)
             }
@@ -551,13 +551,13 @@ extension `ISO 8825 Tests` {
 
             ]
             let parsed = try ISO.`8825`.DER.parse(weirdASN1)
-            try ISO.`8825`.DER.sequence(parsed, identifier: .sequence) { nodes in
+            try ISO.`8825`.DER.sequence(parsed, identifier: .sequence) { nodes throws(ISO.`8824`.Error) in
                 let error = #expect(throws: ISO.`8824`.Error.self) {
                     try ISO.`8825`.DER.optionalExplicitlyTagged(
                         &nodes,
                         tagNumber: 2,
                         tagClass: .contextSpecific,
-                        { _ in }
+                        { _ throws(ISO.`8824`.Error) in }
                     )
                 }
                 #expect(error?.code == .invalidASN1Object)
@@ -572,13 +572,13 @@ extension `ISO 8825 Tests` {
                 0x02, 0x01, 0x00,
             ]
             let parsed = try ISO.`8825`.DER.parse(weirdASN1)
-            try ISO.`8825`.DER.sequence(parsed, identifier: .sequence) { nodes in
+            try ISO.`8825`.DER.sequence(parsed, identifier: .sequence) { nodes throws(ISO.`8824`.Error) in
                 let error = #expect(throws: ISO.`8824`.Error.self) {
                     try ISO.`8825`.DER.optionalExplicitlyTagged(
                         &nodes,
                         tagNumber: 2,
                         tagClass: .contextSpecific,
-                        { _ in }
+                        { _ throws(ISO.`8824`.Error) in }
                     )
                 }
                 #expect(error?.code == .invalidASN1Object)

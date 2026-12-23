@@ -2,8 +2,9 @@ public import ISO_8824
 
 extension ISO.`8825`.DER {
     public protocol Parseable {
+        associatedtype Failure: ISO.`8825`.Failure = ISO.`8824`.Error
 
-        init(derEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error)
+        init(derEncoded node: ISO.`8825`.Node) throws(Failure)
     }
 }
 
@@ -12,23 +13,21 @@ extension ISO.`8825`.DER.Parseable {
     @inlinable
     public init(
         derEncoded sequenceNodeIterator: inout ISO.`8825`.Node.Collection.Iterator
-    ) throws(ISO.`8824`.Error) {
+    ) throws(Failure) {
         guard let node = sequenceNodeIterator.next() else {
-            throw ISO.`8824`.Error.invalidASN1Object(
-                reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"
-            )
+            throw Failure(.invalidASN1Object(reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"))
         }
 
         try self.init(derEncoded: node)
     }
 
     @inlinable
-    public init(derEncoded: [UInt8]) throws(ISO.`8824`.Error) {
-        try self.init(derEncoded: ISO.`8825`.DER.parse(derEncoded))
+    public init(derEncoded: [UInt8]) throws(Failure) {
+        try self.init(derEncoded: ArraySlice(derEncoded))
     }
 
     @inlinable
-    public init(derEncoded: ArraySlice<UInt8>) throws(ISO.`8824`.Error) {
-        try self.init(derEncoded: ISO.`8825`.DER.parse(derEncoded))
+    public init(derEncoded: ArraySlice<UInt8>) throws(Failure) {
+        try self.init(derEncoded: Failure.encoding { () throws(ISO.`8824`.Error) in try ISO.`8825`.DER.parse(derEncoded) })
     }
 }

@@ -5,7 +5,7 @@ import Testing
 
 private func assertRoundTrips<
     ASN1Object: ISO.`8825`.DER.Parseable & ISO.`8825`.DER.Serializable & Equatable
->(_ value: ASN1Object) throws(ISO.`8824`.Error) {
+>(_ value: ASN1Object) throws(ASN1Object.Failure) {
     var serializer = ISO.`8825`.DER.Serializer()
     try serializer.serialize(value)
     let parsed = try ASN1Object(derEncoded: serializer.serializedBytes)

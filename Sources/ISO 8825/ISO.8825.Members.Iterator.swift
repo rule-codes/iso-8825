@@ -14,7 +14,7 @@ extension ISO.`8825`.Members {
 
 extension ISO.`8825`.Members.Iterator: IteratorProtocol {
     @inlinable
-    public mutating func next() -> Result<T, ISO.`8824`.Error>? {
+    public mutating func next() -> Result<T, T.Failure>? {
         wrapped.next()
     }
 }
