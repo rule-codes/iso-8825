@@ -1,10 +1,24 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import ISO_8824
     import ISO_8825
     import Testing
 
     extension Allocations {
         static let boolean: [UInt8] = [0x01, 0x01, 0xFF]
+        static let commonName: ISO.`8824`.ObjectIdentifier = [2, 5, 4, 3]
+
+        // CEILING: The serializer keeps the bytes it writes in one array.
+        @Test
+        func `ISO.8824.ObjectIdentifier.serialize(into:withIdentifier:) holds its bytes`() {
+            Self.record("ISO.`8824`.ObjectIdentifier.serialize(into:withIdentifier:)", expected: 1) {
+                var serializer = ISO.`8825`.DER.Serializer()
+                do {
+                    try Self.commonName.serialize(into: &serializer, withIdentifier: .objectIdentifier)
+                } catch {}
+                Benchmark.consume(serializer)
+            }
+        }
 
         // CEILING: The parser keeps the nodes it reads in one array, which the node it returns refers to.
         @Test
