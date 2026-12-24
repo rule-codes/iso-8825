@@ -15,12 +15,12 @@ extension ISO.`8825`.`1` {
 extension ISO.`8825`.`1`.Members {
     @usableFromInline
     package typealias Wrapped = LazyMapSequence<
-        LazySequence<(ISO.`8825`.`1`.Node.Collection)>.Elements, Result<T, T.Failure>
+        LazySequence<(ISO.`8825`.`1`.Node.Collection)>.Elements, Result<T, T.ASN1Failure>
     >
 }
 
 extension ISO.`8825`.`1`.Members: Swift.Sequence {
-    public typealias Element = Result<T, T.Failure>
+    public typealias Element = Result<T, T.ASN1Failure>
 
     @inlinable
     public func makeIterator() -> Iterator {

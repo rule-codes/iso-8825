@@ -2,6 +2,8 @@ import ISO_8824
 import ISO_8825
 
 struct Percentage: Hashable, ISO.`8825`.`1`.BER.ImplicitlyTaggable {
+    typealias ASN1Failure = Failure
+
     var value: Int
 
     enum Failure: Hashable, ISO.`8825`.`1`.Failure {

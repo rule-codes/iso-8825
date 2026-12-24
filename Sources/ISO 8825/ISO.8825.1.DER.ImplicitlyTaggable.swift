@@ -9,12 +9,12 @@ extension ISO.`8825`.`1`.DER {
         init(
             derEncoded: ISO.`8825`.`1`.Node,
             withIdentifier identifier: ISO.`8824`.`1`.Identifier
-        ) throws(Failure)
+        ) throws(ASN1Failure)
 
         func serialize(
             into coder: inout ISO.`8825`.`1`.DER.Serializer,
             withIdentifier identifier: ISO.`8824`.`1`.Identifier
-        ) throws(Failure)
+        ) throws(ASN1Failure)
     }
 }
 
@@ -24,9 +24,9 @@ extension ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     public init(
         derEncoded sequenceNodeIterator: inout ISO.`8825`.`1`.Node.Collection.Iterator,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
-    ) throws(Failure) {
+    ) throws(ASN1Failure) {
         guard let node = sequenceNodeIterator.next() else {
-            throw Failure(.invalidASN1Object(reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"))
+            throw ASN1Failure(.invalidASN1Object(reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"))
         }
 
         try self.init(derEncoded: node, withIdentifier: identifier)
@@ -37,7 +37,7 @@ extension ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     public init(
         derEncoded: [UInt8],
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
-    ) throws(Failure) {
+    ) throws(ASN1Failure) {
         try self.init(derEncoded: ArraySlice(derEncoded), withIdentifier: identifier)
     }
 
@@ -46,17 +46,17 @@ extension ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     public init(
         derEncoded: ArraySlice<UInt8>,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
-    ) throws(Failure) {
-        try self.init(derEncoded: Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try ISO.`8825`.`1`.DER.parse(derEncoded) }, withIdentifier: identifier)
+    ) throws(ASN1Failure) {
+        try self.init(derEncoded: ASN1Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try ISO.`8825`.`1`.DER.parse(derEncoded) }, withIdentifier: identifier)
     }
 
     @inlinable
-    public init(derEncoded: ISO.`8825`.`1`.Node) throws(Failure) {
+    public init(derEncoded: ISO.`8825`.`1`.Node) throws(ASN1Failure) {
         try self.init(derEncoded: derEncoded, withIdentifier: Self.defaultIdentifier)
     }
 
     @inlinable
-    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer) throws(Failure) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ASN1Failure) {
         try self.serialize(into: &coder, withIdentifier: Self.defaultIdentifier)
     }
 }

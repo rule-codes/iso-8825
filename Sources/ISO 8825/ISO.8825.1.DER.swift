@@ -36,13 +36,13 @@ extension ISO.`8825`.`1`.DER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.`1`.Identifier,
         rootNode: ISO.`8825`.`1`.Node
-    ) throws(T.Failure) -> [T] {
+    ) throws(T.ASN1Failure) -> [T] {
         guard rootNode.identifier == identifier, case .constructed(let nodes) = rootNode.content
         else {
-            throw T.Failure(.unexpectedFieldType(rootNode.identifier))
+            throw T.ASN1Failure(.unexpectedFieldType(rootNode.identifier))
         }
 
-        return try nodes.map { (node: ISO.`8825`.`1`.Node) throws(T.Failure) -> T in
+        return try nodes.map { (node: ISO.`8825`.`1`.Node) throws(T.ASN1Failure) -> T in
             try T(derEncoded: node)
         }
     }
@@ -52,10 +52,10 @@ extension ISO.`8825`.`1`.DER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.`1`.Identifier,
         nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator
-    ) throws(T.Failure) -> [T] {
+    ) throws(T.ASN1Failure) -> [T] {
         guard let node = nodes.next() else {
 
-            throw T.Failure(.invalidASN1Object(reason: "No sequence node available for \(T.self) and identifier \(identifier)"))
+            throw T.ASN1Failure(.invalidASN1Object(reason: "No sequence node available for \(T.self) and identifier \(identifier)"))
         }
 
         return try sequence(of: T.self, identifier: identifier, rootNode: node)
@@ -83,10 +83,10 @@ extension ISO.`8825`.`1`.DER {
         of: T.Type = T.self,
         identifier: ISO.`8824`.`1`.Identifier,
         nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator
-    ) throws(T.Failure) -> [T] {
+    ) throws(T.ASN1Failure) -> [T] {
         guard let node = nodes.next() else {
 
-            throw T.Failure(.invalidASN1Object(reason: "No set node available for \(T.self) and identifier \(identifier)"))
+            throw T.ASN1Failure(.invalidASN1Object(reason: "No set node available for \(T.self) and identifier \(identifier)"))
         }
 
         return try Self.set(of: T.self, identifier: identifier, rootNode: node)
@@ -97,9 +97,9 @@ extension ISO.`8825`.`1`.DER {
         of type: T.Type = T.self,
         identifier: ISO.`8824`.`1`.Identifier,
         rootNode: ISO.`8825`.`1`.Node
-    ) throws(T.Failure) -> [T] {
-        try T.Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try self.lazySet(of: type, identifier: identifier, rootNode: rootNode) }
-            .map { (element: Result<T, T.Failure>) throws(T.Failure) -> T in
+    ) throws(T.ASN1Failure) -> [T] {
+        try T.ASN1Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try self.lazySet(of: type, identifier: identifier, rootNode: rootNode) }
+            .map { (element: Result<T, T.ASN1Failure>) throws(T.ASN1Failure) -> T in
                 try element.get()
             }
     }
@@ -123,7 +123,7 @@ extension ISO.`8825`.`1`.DER {
 
         return .init(
             nodes.lazy.map { node in
-                Result { () throws(T.Failure) -> T in try T(derEncoded: node) }
+                Result { () throws(T.ASN1Failure) -> T in try T(derEncoded: node) }
             }
         )
     }
@@ -172,7 +172,7 @@ extension ISO.`8825`.`1`.DER {
     public static func optionalImplicitlyTagged<T: ISO.`8825`.`1`.DER.ImplicitlyTaggable>(
         _ nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator,
         tag: ISO.`8824`.`1`.Identifier = T.defaultIdentifier
-    ) throws(T.Failure) -> T? {
+    ) throws(T.ASN1Failure) -> T? {
         var localNodesCopy = nodes
         guard let node = localNodesCopy.next() else {
 
@@ -248,9 +248,9 @@ extension ISO.`8825`.`1`.DER {
         _ nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator,
         identifier: ISO.`8824`.`1`.Identifier,
         defaultValue: T
-    ) throws(T.Failure) -> T {
+    ) throws(T.ASN1Failure) -> T {
         return try Self.decodeDefault(&nodes, identifier: identifier, defaultValue: defaultValue) {
-            (node: ISO.`8825`.`1`.Node) throws(T.Failure) -> T in
+            (node: ISO.`8825`.`1`.Node) throws(T.ASN1Failure) -> T in
             try T(derEncoded: node)
         }
     }
@@ -259,7 +259,7 @@ extension ISO.`8825`.`1`.DER {
     public static func decodeDefault<T: ISO.`8825`.`1`.DER.ImplicitlyTaggable & Equatable>(
         _ nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator,
         defaultValue: T
-    ) throws(T.Failure) -> T {
+    ) throws(T.ASN1Failure) -> T {
         return try Self.decodeDefault(
             &nodes,
             identifier: T.defaultIdentifier,
@@ -299,13 +299,13 @@ extension ISO.`8825`.`1`.DER {
         tagNumber: UInt,
         tagClass: ISO.`8824`.`1`.Identifier.Class,
         defaultValue: T
-    ) throws(T.Failure) -> T {
+    ) throws(T.ASN1Failure) -> T {
         return try Self.decodeDefaultExplicitlyTagged(
             &nodes,
             tagNumber: tagNumber,
             tagClass: tagClass,
             defaultValue: defaultValue
-        ) { (node: ISO.`8825`.`1`.Node) throws(T.Failure) -> T in
+        ) { (node: ISO.`8825`.`1`.Node) throws(T.ASN1Failure) -> T in
             try T(derEncoded: node)
         }
     }

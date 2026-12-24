@@ -4,7 +4,7 @@ extension ISO.`8825`.`1`.Integer {
 
     public protocol Representable: ISO.`8824`.`1`.Integer.Representable, ISO.`8825`.`1`.DER.ImplicitlyTaggable,
         ISO.`8825`.`1`.BER.ImplicitlyTaggable
-    where Failure == ISO.`8824`.`1`.Error {
+    where ASN1Failure == ISO.`8824`.`1`.Error {
 
         init(derIntegerBytes: ArraySlice<UInt8>) throws(ISO.`8824`.`1`.Error)
 
@@ -102,18 +102,18 @@ extension ISO.`8825`.`1`.Integer.Representable {
     ) throws(ISO.`8824`.`1`.Error) {
         coder.appendPrimitiveNode(identifier: identifier) { bytes in
             self.withBigEndianIntegerBytes { integerBytes in
-
-                if integerBytes.count == 0 {
+                guard !integerBytes.isEmpty else {
                     bytes.append(0)
                     return
                 }
 
-                if !Self.isSigned, let topByte = integerBytes.first, topByte._topBitSet {
+                let needsSignOctet = !Self.isSigned && integerBytes[0]._topBitSet
+                if needsSignOctet {
                     bytes.append(0)
-                    bytes.append(contentsOf: integerBytes)
-                } else {
+                }
 
-                    bytes.append(contentsOf: integerBytes._trimLeadingExcessBytes())
+                for index in (needsSignOctet ? 0 : integerBytes._leadingExcessCount)..<integerBytes.count {
+                    bytes.append(integerBytes[index])
                 }
             }
         }

@@ -13,7 +13,7 @@ extension `ISO.8824.1.GeneralizedTime Tests` {
 extension `ISO.8824.1.GeneralizedTime Tests`.Test {
     private func assertRoundTrips<
         ASN1Object: ISO.`8825`.`1`.DER.Parseable & ISO.`8825`.`1`.DER.Serializable & Equatable
-    >(_ value: ASN1Object) throws(ASN1Object.Failure) {
+    >(_ value: ASN1Object) throws(ASN1Object.ASN1Failure) {
         var serializer = ISO.`8825`.`1`.DER.Serializer()
         try serializer.serialize(value)
         let parsed = try ASN1Object(derEncoded: serializer.serializedBytes)

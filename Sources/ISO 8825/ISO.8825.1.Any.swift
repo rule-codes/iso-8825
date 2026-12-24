@@ -9,7 +9,7 @@ extension ISO.`8825`.`1` {
         var _serializedBytes: ArraySlice<UInt8>
 
         @inlinable
-        public init<ASN1Type: ISO.`8825`.`1`.DER.Serializable>(erasing: ASN1Type) throws(ASN1Type.Failure) {
+        public init<ASN1Type: ISO.`8825`.`1`.DER.Serializable>(erasing: ASN1Type) throws(ASN1Type.ASN1Failure) {
             var serializer = ISO.`8825`.`1`.DER.Serializer()
             try erasing.serialize(into: &serializer)
             self._serializedBytes = ArraySlice(serializer._serializedBytes)
@@ -19,7 +19,7 @@ extension ISO.`8825`.`1` {
         public init<ASN1Type: ISO.`8825`.`1`.DER.ImplicitlyTaggable>(
             erasing: ASN1Type,
             withIdentifier identifier: ISO.`8824`.`1`.Identifier
-        ) throws(ASN1Type.Failure) {
+        ) throws(ASN1Type.ASN1Failure) {
             var serializer = ISO.`8825`.`1`.DER.Serializer()
             try erasing.serialize(into: &serializer, withIdentifier: identifier)
             self._serializedBytes = ArraySlice(serializer._serializedBytes)
@@ -50,7 +50,7 @@ extension ISO.`8825`.`1`.`Any`: CustomStringConvertible {
 extension ISO.`8825`.`1`.DER.Parseable {
 
     @inlinable
-    public init(asn1Any: ISO.`8825`.`1`.`Any`) throws(Failure) {
+    public init(asn1Any: ISO.`8825`.`1`.`Any`) throws(ASN1Failure) {
         try self.init(derEncoded: asn1Any._serializedBytes)
     }
 }
@@ -61,7 +61,7 @@ extension ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     public init(
         asn1Any: ISO.`8825`.`1`.`Any`,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier
-    ) throws(Failure) {
+    ) throws(ASN1Failure) {
         try self.init(derEncoded: asn1Any._serializedBytes, withIdentifier: identifier)
     }
 }
@@ -69,7 +69,7 @@ extension ISO.`8825`.`1`.DER.ImplicitlyTaggable {
 extension ISO.`8825`.`1`.BER.Parseable {
 
     @inlinable
-    public init(berASN1Any: ISO.`8825`.`1`.`Any`) throws(Failure) {
+    public init(berASN1Any: ISO.`8825`.`1`.`Any`) throws(ASN1Failure) {
         try self.init(berEncoded: berASN1Any._serializedBytes)
     }
 }
@@ -80,7 +80,7 @@ extension ISO.`8825`.`1`.BER.ImplicitlyTaggable {
     public init(
         berASN1Any: ISO.`8825`.`1`.`Any`,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier
-    ) throws(Failure) {
+    ) throws(ASN1Failure) {
         try self.init(berEncoded: berASN1Any._serializedBytes, withIdentifier: identifier)
     }
 }

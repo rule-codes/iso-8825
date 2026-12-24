@@ -11,7 +11,7 @@ extension ISO.`8825`.`1`.BER {
         init(
             berEncoded: ISO.`8825`.`1`.Node,
             withIdentifier identifier: ISO.`8824`.`1`.Identifier
-        ) throws(Failure)
+        ) throws(ASN1Failure)
     }
 }
 
@@ -21,9 +21,9 @@ extension ISO.`8825`.`1`.BER.ImplicitlyTaggable {
     public init(
         berEncoded sequenceNodeIterator: inout ISO.`8825`.`1`.Node.Collection.Iterator,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
-    ) throws(Failure) {
+    ) throws(ASN1Failure) {
         guard let node = sequenceNodeIterator.next() else {
-            throw Failure(.invalidASN1Object(reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"))
+            throw ASN1Failure(.invalidASN1Object(reason: "Unable to decode \(Self.self), no ASN.1 nodes to decode"))
         }
 
         try self.init(berEncoded: node, withIdentifier: identifier)
@@ -34,7 +34,7 @@ extension ISO.`8825`.`1`.BER.ImplicitlyTaggable {
     public init(
         berEncoded: [UInt8],
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
-    ) throws(Failure) {
+    ) throws(ASN1Failure) {
         try self.init(berEncoded: ArraySlice(berEncoded), withIdentifier: identifier)
     }
 
@@ -43,12 +43,12 @@ extension ISO.`8825`.`1`.BER.ImplicitlyTaggable {
     public init(
         berEncoded: ArraySlice<UInt8>,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
-    ) throws(Failure) {
-        try self.init(berEncoded: Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try ISO.`8825`.`1`.BER.parse(berEncoded) }, withIdentifier: identifier)
+    ) throws(ASN1Failure) {
+        try self.init(berEncoded: ASN1Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try ISO.`8825`.`1`.BER.parse(berEncoded) }, withIdentifier: identifier)
     }
 
     @inlinable
-    public init(berEncoded: ISO.`8825`.`1`.Node) throws(Failure) {
+    public init(berEncoded: ISO.`8825`.`1`.Node) throws(ASN1Failure) {
         try self.init(berEncoded: berEncoded, withIdentifier: Self.defaultIdentifier)
     }
 }

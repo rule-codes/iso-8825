@@ -43,6 +43,17 @@ extension `ISO.8825.1.Integer Tests`.Test {
         #expect(roundTripped == integerBytes)
     }
 
+    @Test
+    func `leading octets that repeat the sign are left out of an INTEGER of bytes`() throws {
+        for (bytes, content) in [
+            ([], [0]), ([0], [0]), ([0, 0, 5], [5]), ([0, 0, 0x80], [0, 0x80]), ([0, 5, 0], [5, 0]),
+        ] as [(ArraySlice<UInt8>, [UInt8])] {
+            var serializer = ISO.`8825`.`1`.DER.Serializer()
+            try serializer.serialize(bytes)
+            #expect(serializer.serializedBytes == [0x02, UInt8(content.count)] + content)
+        }
+    }
+
     @Test(
         arguments: [
             (0, [0x00]), (1, [0x01]), (127, [0x7F]), (128, [0x00, 0x80]), (255, [0x00, 0xFF]), (256, [0x01, 0x00]),
