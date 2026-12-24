@@ -1,6 +1,6 @@
 # iso-8825
 
-Use this package when you need to read or write ASN.1 values as BER or DER bytes, for example to handle keys, certificates or CMS messages.
+Use this package when you write a Swift package for a part of ISO 8825, on the encoding rules of ASN.1, and need the shared namespace to put it in.
 
 Class: standard.
 
@@ -28,34 +28,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### ISO_8825
 
 - `ISO.8825` (enum)
-- `ISO.8825.1` (enum)
-- `ISO.8825.1.Any` (struct)
-- `ISO.8825.1.BER` (enum)
-- `ISO.8825.1.BER.ImplicitlyTaggable` (protocol)
-- `ISO.8825.1.BER.Parseable` (protocol)
-- `ISO.8825.1.BER.Serializable` (protocol)
-- `ISO.8825.1.DER` (enum)
-- `ISO.8825.1.DER.ImplicitlyTaggable` (protocol)
-- `ISO.8825.1.DER.Parseable` (protocol)
-- `ISO.8825.1.DER.Serializable` (protocol)
-- `ISO.8825.1.DER.Serializer` (struct)
-- `ISO.8825.1.Failure` (protocol)
-- `ISO.8825.1.Integer` (enum)
-- `ISO.8825.1.Integer.Representable` (protocol)
-- `ISO.8825.1.Members` (struct)
-- `ISO.8825.1.Members.Element` (typealias)
-- `ISO.8825.1.Members.Iterator` (struct)
-- `ISO.8825.1.Node` (struct)
-- `ISO.8825.1.Node.Collection` (struct)
-- `ISO.8825.1.Node.Collection.Iterator` (struct)
-- `ISO.8825.1.Node.Content` (enum)
-- `ISO.8825.Any` (typealias)
-- `ISO.8825.BER` (typealias)
-- `ISO.8825.DER` (typealias)
-- `ISO.8825.Failure` (typealias)
-- `ISO.8825.Integer` (typealias)
-- `ISO.8825.Members` (typealias)
-- `ISO.8825.Node` (typealias)
 
 ## Notice
 
