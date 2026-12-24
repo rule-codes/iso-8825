@@ -22,11 +22,13 @@ extension ISO.`8825`.`1`.DER.Parseable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(derEncoded: [UInt8]) throws(Failure) {
         try self.init(derEncoded: ArraySlice(derEncoded))
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(derEncoded: ArraySlice<UInt8>) throws(Failure) {
         try self.init(derEncoded: Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try ISO.`8825`.`1`.DER.parse(derEncoded) })
     }

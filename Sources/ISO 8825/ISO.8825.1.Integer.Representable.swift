@@ -14,6 +14,7 @@ extension ISO.`8825`.`1`.Integer {
 
 extension ISO.`8825`.`1`.Integer.Representable {
     @inlinable
+    @_disfavoredOverload
     public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .integer
     }
@@ -121,6 +122,7 @@ extension ISO.`8825`.`1`.Integer.Representable {
 
 extension ISO.`8825`.`1`.Integer.Representable where Self: FixedWidthInteger {
     @inlinable
+    @_disfavoredOverload
     public init(derIntegerBytes bytes: ArraySlice<UInt8>) throws(ISO.`8824`.`1`.Error) {
 
         self = try Self(bigEndianBytes: bytes)
@@ -137,6 +139,7 @@ extension ISO.`8825`.`1`.Integer.Representable where Self: FixedWidthInteger {
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(berIntegerBytes bytes: ArraySlice<UInt8>) throws(ISO.`8824`.`1`.Error) {
         try self.init(derIntegerBytes: bytes)
     }

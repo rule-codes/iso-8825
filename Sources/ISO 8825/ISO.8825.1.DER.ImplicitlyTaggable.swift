@@ -33,6 +33,7 @@ extension ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(
         derEncoded: [UInt8],
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
@@ -41,6 +42,7 @@ extension ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(
         derEncoded: ArraySlice<UInt8>,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier

@@ -22,6 +22,11 @@ struct `ISO.8825.1.BER Tests` {
         #expect(throws: ISO.`8824`.`1`.Error.truncatedASN1Field()) { try BER.parse([0x30, 0x80]) }
     }
 
+    @Test
+    func `an end marker cut off after its first octet is a truncated field`() {
+        #expect(throws: ISO.`8824`.`1`.Error.truncatedASN1Field()) { try BER.parse([0x30, 0x80, 0x05, 0x00, 0x00]) }
+    }
+
     @Test(
         arguments: [
             [0x00, 0x00],

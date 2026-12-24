@@ -26,11 +26,13 @@ extension ISO.`8825`.`1`.BER.Parseable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(berEncoded: [UInt8]) throws(Failure) {
         try self.init(berEncoded: ArraySlice(berEncoded))
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(berEncoded: ArraySlice<UInt8>) throws(Failure) {
         try self.init(berEncoded: Failure.encoding { () throws(ISO.`8824`.`1`.Error) in try ISO.`8825`.`1`.BER.parse(berEncoded) })
     }

@@ -14,11 +14,13 @@ extension ArraySlice: ISO.`8825`.`1`.BER.ImplicitlyTaggable where Element == UIn
 
 extension ArraySlice: ISO.`8825`.`1`.Integer.Representable where Element == UInt8 {
     @inlinable
+    @_disfavoredOverload
     public init(derIntegerBytes: ArraySlice<UInt8>) throws(ISO.`8824`.`1`.Error) {
         self = derIntegerBytes
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(berIntegerBytes: ArraySlice<UInt8>) throws(ISO.`8824`.`1`.Error) {
         self = berIntegerBytes
     }

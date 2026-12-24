@@ -64,15 +64,15 @@ extension ISO.`8825`.`1`.TLV.Parser {
             identifier = ISO.`8824`.`1`.Identifier(shortIdentifier: rawIdentifier)
         }
 
+        guard let wideLength = try data._readLength(!rules.nonMinimalEncodedLengthsAllowed)
+        else {
+            throw ISO.`8824`.`1`.Error.truncatedASN1Field()
+        }
+
         guard identifier.tagClass != .universal || identifier.tagNumber != 0 else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(
                 reason: "Universal tag 0 is reserved for the end of an indefinite length"
             )
-        }
-
-        guard let wideLength = try data._readLength(!rules.nonMinimalEncodedLengthsAllowed)
-        else {
-            throw ISO.`8824`.`1`.Error.truncatedASN1Field()
         }
 
         switch wideLength {

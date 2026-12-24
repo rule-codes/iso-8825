@@ -30,6 +30,7 @@ extension ISO.`8825`.`1`.BER.ImplicitlyTaggable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(
         berEncoded: [UInt8],
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier
@@ -38,6 +39,7 @@ extension ISO.`8825`.`1`.BER.ImplicitlyTaggable {
     }
 
     @inlinable
+    @_disfavoredOverload
     public init(
         berEncoded: ArraySlice<UInt8>,
         withIdentifier identifier: ISO.`8824`.`1`.Identifier = Self.defaultIdentifier

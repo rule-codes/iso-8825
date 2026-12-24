@@ -2,6 +2,7 @@ public import ISO_8824
 
 extension Bool: ISO.`8825`.`1`.DER.ImplicitlyTaggable, ISO.`8825`.`1`.BER.ImplicitlyTaggable {
     @inlinable
+    @_disfavoredOverload
     public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .boolean
     }
