@@ -1,6 +1,6 @@
 # iso-8825
 
-Use this package when you write a Swift package for a part of ISO 8825, on the encoding rules of ASN.1, and need the shared namespace to put it in.
+Use this package when you need to read or write ASN.1 values as BER or DER bytes, for example to handle keys, certificates or CMS messages.
 
 Class: standard.
 
